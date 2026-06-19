@@ -1,0 +1,41 @@
+.profile-modal .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.profile-header {
+  padding: 40px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  border: none;
+}
+
+.profile-avatar {
+  border: 4px solid white;
+  background-color: rgba(255, 255, 255, 0.2);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.profile-name {
+  color: white;
+  margin: 0 0 8px 0;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.profile-body {
+  padding: 24px;
+  background: white;
+}
+
+.profile-body .ant-descriptions-item-label {
+  width: 140px;
+  background-color: #f8fafc;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,56 @@
+.doctors-section {
+  background-color: white;
+}
+
+.doctor-card-wrapper {
+  height: 100%;
+}
+
+.doctor-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: none;
+  box-shadow: var(--box-shadow);
+  height: 100%;
+}
+
+.doctor-card .ant-card-body {
+  padding: 24px;
+}
+
+.doctor-img {
+  height: 300px;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.5s ease;
+}
+
+.doctor-card:hover .doctor-img {
+  transform: scale(1.05);
+}
+
+.doctor-card .ant-card-cover {
+  overflow: hidden;
+}
+
+.doctor-specialty {
+  color: var(--secondary-color);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.doctor-name {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.doctor-desc {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}

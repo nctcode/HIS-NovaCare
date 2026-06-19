@@ -1,0 +1,15 @@
+com\hospital\identityservice\dto\UserResponse.class
+com\hospital\identityservice\repository\UserAccountRepository.class
+com\hospital\identityservice\security\CustomUserDetailsService.class
+com\hospital\identityservice\domain\Role.class
+com\hospital\identityservice\security\SecurityConfig.class
+com\hospital\identityservice\controller\AuthController.class
+com\hospital\identityservice\domain\UserAccount.class
+com\hospital\identityservice\security\JwtService.class
+com\hospital\identityservice\controller\RestExceptionHandler.class
+com\hospital\identityservice\dto\AuthResponse.class
+com\hospital\identityservice\security\JwtAuthenticationFilter.class
+com\hospital\identityservice\service\AuthService.class
+com\hospital\identityservice\IdentityServiceApplication.class
+com\hospital\identityservice\dto\RegisterRequest.class
+com\hospital\identityservice\dto\LoginRequest.class
