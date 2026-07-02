@@ -1,0 +1,46 @@
+.pharmacy-inventory-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pharmacy-inventory-container .page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.pharmacy-inventory-container .page-title {
+  margin-bottom: 4px !important;
+  color: #1a3353;
+}
+
+.pharmacy-inventory-container .glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pharmacy-inventory-container .table-card {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.code-text {
+  font-family: monospace;
+}
+
+.modal-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  color: #1890ff;
+}
+
+.receive-form {
+  padding-top: 8px;
+}

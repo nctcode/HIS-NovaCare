@@ -432,12 +432,9 @@ BILLING --> RABBITMQ
 
 Foundation
 
-Current Status:
-
-Completed
+Current Status: Completed
 
 Services:
-
 * Identity
 * Patient
 * Gateway
@@ -450,16 +447,15 @@ Services:
 
 Operational Workflow
 
-Services:
+Current Status: Completed
 
+Services:
 * Master Data
 * Schedule
 * Appointment
 * Queue
 
-Goal:
-
-Patient Booking Journey
+Goal: Patient Booking Journey
 
 ---
 
@@ -467,17 +463,16 @@ Patient Booking Journey
 
 Clinical Workflow
 
-Services:
+Current Status: Completed
 
+Services:
 * EMR
 * Encounter
 * Diagnosis
 * Vital Signs
 * Prescription
 
-Goal:
-
-Outpatient HIS
+Goal: Outpatient HIS
 
 ---
 
@@ -485,16 +480,15 @@ Outpatient HIS
 
 Treatment Workflow
 
-Services:
+Current Status: In Progress (Pharmacy & Inventory Completed)
 
+Services:
 * Pharmacy
 * Inventory
-* Billing
-* Notification
+* Billing (Upcoming)
+* Notification (Upcoming)
 
-Goal:
-
-Clinical Cycle Complete
+Goal: Clinical Cycle Complete
 
 ---
 

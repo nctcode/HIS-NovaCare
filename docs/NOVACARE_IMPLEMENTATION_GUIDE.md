@@ -67,12 +67,13 @@ NovaCare_v2/
 │   ├── identity-service/           # ✅ Hoàn thành
 │   ├── patient-service/            # ✅ Hoàn thành
 │   ├── ai-service/                 # ✅ Hoàn thành
-│   ├── master-data-service/        # ⬜ Phase 2
-│   ├── schedule-service/           # ⬜ Phase 2
-│   ├── appointment-service/        # ⬜ Phase 2
-│   ├── queue-service/              # ⬜ Phase 2
-│   ├── emr-service/                # ⬜ Phase 3
-│   ├── pharmacy-service/           # ⬜ Phase 4
+│   ├── master-data-service/        # ✅ Hoàn thành
+│   ├── schedule-service/           # ✅ Hoàn thành
+│   ├── appointment-service/        # ✅ Hoàn thành
+│   ├── queue-service/              # ✅ Hoàn thành
+│   ├── emr-service/                # ✅ Hoàn thành
+│   ├── prescription-service/       # ✅ Hoàn thành
+│   ├── pharmacy-service/           # ✅ Hoàn thành
 │   ├── billing-service/            # ⬜ Phase 4
 │   ├── notification-service/       # ⬜ Phase 4
 │   ├── lab-service/                # ⬜ Phase 5
@@ -987,22 +988,25 @@ CREATE TABLE dispense_records (
 
 ### 5.1.3 Backend Implementation
 
- **Tạo project** : `pharmacy-service` (port 8088)
+ **Tạo project** : `pharmacy-service` (port 8089)
 
  **API** :
 
-* `GET /api/v1/pharmacy/medicines` – danh sách thuốc
-* `POST /api/v1/pharmacy/prescriptions` – tạo đơn (từ EMR)
-* `GET /api/v1/pharmacy/prescriptions/pending` – đơn chờ cấp phát (cho Pharmacist)
-* `PUT /api/v1/pharmacy/prescriptions/{id}/dispense` – cấp phát (giảm tồn kho)
-* `GET /api/v1/pharmacy/inventory/low-stock` – cảnh báo tồn thấp
+* `GET /api/v1/pharmacy/medicines` – danh sách thuốc và số lượng tồn kho tổng hợp
+* `POST /api/v1/pharmacy/dispense` – xuất kho và cấp phát đơn thuốc
+* `GET /api/v1/pharmacy/dispense/prescription/{prescriptionId}` – lịch sử cấp phát theo đơn thuốc
+* `GET /api/v1/pharmacy/inventory/medicine/{medicineId}` – danh sách các lô thuốc khả dụng (FEFO)
+* `GET /api/v1/pharmacy/inventory/low-stock` – danh sách các loại thuốc cảnh báo tồn kho thấp
+* `GET /api/v1/pharmacy/inventory/expiring` – danh sách các lô thuốc cận hạn sử dụng
+* `POST /api/v1/pharmacy/inventory/receive` – khai báo nhập kho lô thuốc mới
 
  **Logic cấp phát** :
 
-1. Kiểm tra số lượng tồn kho (chọn batch có hạn sớm nhất – FEFO).
-2. Trừ số lượng trong batch.
-3. Cập nhật trạng thái đơn thuốc thành `DISPENSED`.
-4. Gửi event `PrescriptionDispensedEvent` để Billing Service cập nhật hóa đơn.
+1. Kiểm tra số lượng tồn kho trong các lô hàng còn hạn sử dụng (sắp xếp tăng dần theo `expiry_date` – nguyên tắc FEFO).
+2. Trừ số lượng tồn kho `remaining_quantity` của các lô hàng tương ứng và lưu trữ bản ghi cấp phát `dispense_items`.
+3. Ghi nhận nhật ký giao dịch kho `inventory_transactions` với kiểu `DISPENSED`.
+4. Gọi `prescription-service` cập nhật trạng thái đơn thuốc thành `DISPENSED`.
+5. Phát sự kiện `PrescriptionDispensedEvent` tới `billing.exchange` để thông báo xuất hóa đơn viện phí.
 
 ### 5.1.4 Frontend – Pharmacist Dashboard
 
@@ -1527,9 +1531,9 @@ deploy:
 | Giai đoạn | Module                                           | Trạng thái          | Dự kiến hoàn thành |
 | ----------- | ------------------------------------------------ | --------------------- | ---------------------- |
 | Phase 1     | Foundation                                       | ✅ Hoàn thành       | -                      |
-| Phase 2     | Master Data, Schedule, Appointment, Queue        | ⬜ Đang phát triển | 4 tuần                |
-| Phase 3     | EMR (Encounter, Diagnosis, Vitals, Prescription) | ⬜ Sắp tới          | 3 tuần                |
-| Phase 4     | Pharmacy, Billing, Notification                  | ⬜ Sắp tới          | 4 tuần                |
+| Phase 2     | Master Data, Schedule, Appointment, Queue        | ✅ Hoàn thành       | -                      |
+| Phase 3     | EMR (Encounter, Diagnosis, Vitals, Prescription) | ✅ Hoàn thành       | -                      |
+| Phase 4     | Pharmacy, Billing, Notification                  | ⏳ Đang phát triển (Đã xong Pharmacy) | 2 tuần |
 | Phase 5     | Lab, RIS, Insurance, Reporting                   | ⬜ Kế hoạch         | 4 tuần                |
 | Phase 6     | AI, CDSS, Patient Timeline                       | ⬜ Kế hoạch         | 4 tuần                |
 

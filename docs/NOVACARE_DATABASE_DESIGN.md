@@ -291,42 +291,146 @@ Database:
 
 # 12. PHARMACY DATABASE
 
+Database: `his_pharmacy_db`
+
 ## medicines
 
-<pre class="overflow-visible! px-0!" data-start="8374" data-end="8609"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼv">CREATE</span><span></span><span class="ͼv">TABLE</span><span> medicines (</span><br/><br/><span>    id BIGSERIAL </span><span class="ͼv">PRIMARY</span><span></span><span class="ͼv">KEY</span><span>,</span><br/><br/><span>    medicine_code </span><span class="ͼ11">VARCHAR</span><span>(</span><span class="ͼy">50</span><span>),</span><br/><br/><span>    medicine_name </span><span class="ͼ11">VARCHAR</span><span>(</span><span class="ͼy">255</span><span>),</span><br/><br/><span>    generic_name </span><span class="ͼ11">VARCHAR</span><span>(</span><span class="ͼy">255</span><span>),</span><br/><br/><span>    unit </span><span class="ͼ11">VARCHAR</span><span>(</span><span class="ͼy">50</span><span>),</span><br/><br/><span>    price </span><span class="ͼ11">NUMERIC</span><span>(</span><span class="ͼy">18</span><span>,</span><span class="ͼy">2</span><span>),</span><br/><br/><span>    active </span><span class="ͼ11">BOOLEAN</span><br/><span>);</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
+```sql
+CREATE TABLE medicines (
+    id BIGSERIAL PRIMARY KEY,
+    medicine_code VARCHAR(50) UNIQUE NOT NULL,
+    medicine_name VARCHAR(255) NOT NULL,
+    generic_name VARCHAR(255),
+    unit VARCHAR(50) NOT NULL,
+    unit_price NUMERIC(18, 2) NOT NULL,
+    cost_price NUMERIC(18, 2),
+    active BOOLEAN DEFAULT TRUE NOT NULL,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    created_by VARCHAR(100),
+    updated_by VARCHAR(100),
+    version BIGINT DEFAULT 0 NOT NULL
+);
+```
 
 ---
 
 ## inventory_batches
 
-<pre class="overflow-visible! px-0!" data-start="8638" data-end="8841"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼv">CREATE</span><span></span><span class="ͼv">TABLE</span><span> inventory_batches (</span><br/><br/><span>    id BIGSERIAL </span><span class="ͼv">PRIMARY</span><span></span><span class="ͼv">KEY</span><span>,</span><br/><br/><span>    medicine_id BIGINT,</span><br/><br/><span>    batch_no </span><span class="ͼ11">VARCHAR</span><span>(</span><span class="ͼy">100</span><span>),</span><br/><br/><span>    quantity </span><span class="ͼ11">INTEGER</span><span>,</span><br/><br/><span>    manufacture_date </span><span class="ͼ11">DATE</span><span>,</span><br/><br/><span>    expiry_date </span><span class="ͼ11">DATE</span><br/><span>);</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
+```sql
+CREATE TABLE inventory_batches (
+    id BIGSERIAL PRIMARY KEY,
+    medicine_id BIGINT NOT NULL REFERENCES medicines(id),
+    batch_no VARCHAR(100) NOT NULL,
+    quantity INTEGER NOT NULL,
+    remaining_quantity INTEGER NOT NULL,
+    unit_cost NUMERIC(18, 2),
+    manufacture_date DATE,
+    expiry_date DATE NOT NULL,
+    received_date DATE NOT NULL,
+    supplier VARCHAR(255),
+    invoice_no VARCHAR(100),
+    active BOOLEAN DEFAULT TRUE NOT NULL,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    created_by VARCHAR(100),
+    updated_by VARCHAR(100),
+    version BIGINT DEFAULT 0 NOT NULL
+);
+```
 
 ---
 
 ## dispense_records
 
-<pre class="overflow-visible! px-0!" data-start="8869" data-end="9030"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼv">CREATE</span><span></span><span class="ͼv">TABLE</span><span> dispense_records (</span><br/><br/><span>    id BIGSERIAL </span><span class="ͼv">PRIMARY</span><span></span><span class="ͼv">KEY</span><span>,</span><br/><br/><span>    prescription_id BIGINT,</span><br/><br/><span>    pharmacist_id BIGINT,</span><br/><br/><span>    dispense_time </span><span class="ͼ11">TIMESTAMP</span><br/><span>);</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
+```sql
+CREATE TABLE dispense_records (
+    id BIGSERIAL PRIMARY KEY,
+    prescription_id BIGINT NOT NULL,
+    pharmacist_id BIGINT NOT NULL,
+    dispense_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    created_by VARCHAR(100),
+    updated_by VARCHAR(100),
+    version BIGINT DEFAULT 0 NOT NULL
+);
+```
 
 ---
 
-# 13. PHASE 2 IMPLEMENTATION ORDER
+## dispense_items
 
-Sau trạng thái hiện tại của NovaCare:
+```sql
+CREATE TABLE dispense_items (
+    id BIGSERIAL PRIMARY KEY,
+    dispense_record_id BIGINT NOT NULL REFERENCES dispense_records(id) ON DELETE CASCADE,
+    prescription_item_id BIGINT NOT NULL,
+    medicine_id BIGINT NOT NULL REFERENCES medicines(id),
+    batch_id BIGINT NOT NULL REFERENCES inventory_batches(id),
+    quantity_dispensed INTEGER NOT NULL,
+    unit_price_at_dispense NUMERIC(18, 2) NOT NULL,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    created_by VARCHAR(100),
+    updated_by VARCHAR(100),
+    version BIGINT DEFAULT 0 NOT NULL
+);
+```
 
-<pre class="overflow-visible! px-0!" data-start="9112" data-end="9203"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>IDENTITY      ✅</span><br/><span>PATIENT       ✅</span><br/><span>GATEWAY       ✅</span><br/><span>RABBITMQ      ✅</span><br/><span>RBAC          ✅</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
+---
 
-Thứ tự triển khai tiếp theo:
+## inventory_transactions
 
-<pre class="overflow-visible! px-0!" data-start="9235" data-end="9491"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>1. MASTER DATA SERVICE</span><br/><span>2. STAFF DIRECTORY API</span><br/><span>3. PATIENT PROFILE COMPLETION</span><br/><span>4. DOCTOR SCHEDULE SERVICE</span><br/><span>5. APPOINTMENT SERVICE</span><br/><span>6. QUEUE SERVICE</span><br/><span>7. EMR SERVICE</span><br/><span>8. PRESCRIPTION</span><br/><span>9. PHARMACY</span><br/><span>10. BILLING</span><br/><span>11. NOTIFICATION</span><br/><span>12. REPORTING</span><br/><span>13. AI PLATFORM</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
+```sql
+CREATE TABLE inventory_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    medicine_id BIGINT NOT NULL REFERENCES medicines(id),
+    batch_id BIGINT REFERENCES inventory_batches(id),
+    transaction_type VARCHAR(30) NOT NULL,
+    quantity_change INTEGER NOT NULL,
+    reference_id BIGINT,
+    reference_type VARCHAR(50),
+    transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    performed_by VARCHAR(100),
+    notes TEXT,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP,
+    created_by VARCHAR(100),
+    updated_by VARCHAR(100),
+    version BIGINT DEFAULT 0 NOT NULL
+);
+```
+
+---
+
+# 13. PHASE IMPLEMENTATION STATUS
+
+Trạng thái hiện tại của NovaCare HIS:
+
+```text
+IDENTITY              ✅ Hoàn thành
+PATIENT               ✅ Hoàn thành
+GATEWAY               ✅ Hoàn thành
+RABBITMQ              ✅ Hoàn thành
+RBAC                  ✅ Hoàn thành
+MASTER DATA SERVICE   ✅ Hoàn thành
+STAFF DIRECTORY       ✅ Hoàn thành
+DOCTOR SCHEDULE       ✅ Hoàn thành
+APPOINTMENT SERVICE   ✅ Hoàn thành
+QUEUE SERVICE         ✅ Hoàn thành
+EMR SERVICE           ✅ Hoàn thành
+PRESCRIPTION SERVICE  ✅ Hoàn thành
+PHARMACY SERVICE      ✅ Hoàn thành (Phase 4A)
+```
 
 ---
 
 # 14. MODULE TRIỂN KHAI TIẾP THEO
 
-Module tiếp theo bắt buộc:
-
-<pre class="overflow-visible! px-0!" data-start="9561" data-end="9592"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>MASTER DATA SERVICE</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-
-vì tất cả module phía sau đều phụ thuộc:
-
-<pre class="overflow-visible! px-0!" data-start="9636" data-end="9712"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Department</span><br/><span>Room</span><br/><span>Specialty</span><br/><span>ICD10</span><br/><span>Service Catalog</span><br/><span>Medicine Catalog</span></code></pre></div></div></div></div></div></div></div></div></div></div></div></div></div></pre>
+Các phân hệ tiếp theo cần triển khai để hoàn thiện Phase 4 & Phase 5:
+1. **Billing Service** – tính tiền khám, viện phí ngoại trú & đồng chi trả BHYT.
+2. **Notification Service** – gửi email, tin nhắn thông báo cho bệnh nhân qua hàng đợi sự kiện.
+3. **LIS (Laboratory Service)** – liên thông kết quả xét nghiệm.
+4. **RIS (Radiology Service)** – liên thông kết quả siêu âm, chụp chiếu chẩn đoán hình ảnh.

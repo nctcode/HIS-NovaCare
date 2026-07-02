@@ -126,19 +126,40 @@ Một hệ thống HIS cấp doanh nghiệp hoạt động thực tế tại b�
 ### 1. Cấu Hình Docker Compose & Căn Bản Hạ Tầng
 Tất cả các dịch vụ được triển khai thông qua Docker Compose tại đường dẫn [docker-compose.yml](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/docker-compose.yml). Các cổng dịch vụ được cấu hình như sau:
 
-*   **postgres** (`port 5432`): Database trung tâm chứa 3 database logic được khởi tạo qua script [init.sql](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/init.sql):
-    *   `his_identity_db`: Cơ sở dữ liệu cho dịch vụ định danh.
-    *   `his_patient_db`: Cơ sở dữ liệu cho dịch vụ quản lý bệnh nhân.
-    *   `his_appointment_db`: Cơ sở dữ liệu chuẩn bị cho dịch vụ đặt lịch hẹn.
+*   **postgres** (`port 5432`): Database trung tâm chứa các database logic được khởi tạo qua script [init.sql](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/init.sql):
+    *   `his_identity_db`: Dịch vụ định danh (Identity Service)
+    *   `his_patient_db`: Dịch vụ quản lý bệnh nhân (Patient Service)
+    *   `his_master_db`: Dịch vụ dữ liệu danh mục (Master Data Service)
+    *   `his_schedule_db`: Dịch vụ lịch làm việc bác sĩ (Schedule Service)
+    *   `his_appointment_db`: Dịch vụ đặt lịch hẹn (Appointment Service)
+    *   `his_queue_db`: Dịch vụ hàng đợi khám bệnh (Queue Service)
+    *   `his_emr_db`: Dịch vụ hồ sơ bệnh án điện tử (EMR Service)
+    *   `his_prescription_db`: Dịch vụ kê đơn thuốc (Prescription Service)
+    *   `his_pharmacy_db`: Dịch vụ dược – quản lý kho thuốc (Pharmacy Service)
 *   **discovery-server** (`port 8761`): Netflix Eureka Server quản lý Service Registry.
 *   **api-gateway** (`port 8080`): Định tuyến Spring Cloud Gateway. Cấu hình routes chi tiết tại [application.yaml](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/api-gateway/src/main/resources/application.yaml):
-    *   Đường dẫn `/api/v1/auth/**` và `/api/v1/admin/**` trỏ đến `IDENTITY-SERVICE`.
-    *   Đường dẫn `/api/v1/patients/**` trỏ đến `PATIENT-SERVICE`.
-*   **rabbitmq** (`port 5672`, admin dashboard `15672`): Message Broker trung chuyển dữ liệu đăng ký bệnh nhân.
+    *   `/api/v1/auth/**`, `/api/v1/admin/**` → `IDENTITY-SERVICE`
+    *   `/api/v1/patients/**` → `PATIENT-SERVICE`
+    *   `/api/v1/ai/**` → `AI-SERVICE`
+    *   `/api/v1/master/**` → `MASTER-DATA-SERVICE`
+    *   `/api/v1/schedule/**` → `SCHEDULE-SERVICE`
+    *   `/api/v1/appointments/**` → `APPOINTMENT-SERVICE`
+    *   `/api/v1/queue/**` → `QUEUE-SERVICE`
+    *   `/api/v1/emr/**` → `EMR-SERVICE`
+    *   `/api/v1/prescriptions/**` → `PRESCRIPTION-SERVICE`
+    *   `/api/v1/pharmacy/**` → `PHARMACY-SERVICE`
+*   **rabbitmq** (`port 5672`, admin dashboard `15672`): Message Broker trung chuyển sự kiện bất đồng bộ.
 *   **redis** (`port 6379`): Caching hệ thống.
 *   **ai-service** (`port 8000`): Dịch vụ hỗ trợ y tế tích hợp AI.
 *   **identity-service** (`port 8081`): Dịch vụ quản lý xác thực và phân quyền (RBAC).
-*   **patient-service** (`port 8082`): Dịch vụ quản lý thông tin bệnh nhân và lượt khám bệnh.
+*   **patient-service** (`port 8082`): Dịch vụ quản lý thông tin bệnh nhân.
+*   **master-data-service** (`port 8083`): Dịch vụ danh mục dùng chung (Khoa, Phòng, Thuốc, ICD-10).
+*   **schedule-service** (`port 8084`): Dịch vụ lịch làm việc và nghỉ phép bác sĩ.
+*   **appointment-service** (`port 8085`): Dịch vụ đặt lịch hẹn khám bệnh.
+*   **queue-service** (`port 8086`): Dịch vụ hàng đợi khám bệnh (WebSocket real-time).
+*   **emr-service** (`port 8087`): Dịch vụ hồ sơ bệnh án điện tử (Encounter, VitalSigns, Diagnosis, ClinicalNotes).
+*   **prescription-service** (`port 8088`): Dịch vụ kê đơn thuốc điện tử.
+*   **pharmacy-service** (`port 8089`): Dịch vụ dược – quản lý kho thuốc, nhập kho FEFO, cấp phát đơn thuốc.
 
 ---
 
@@ -275,22 +296,126 @@ Khi một bệnh nhân tự đăng ký tài khoản trực tuyến (online) thô
 
 ---
 
+### 7. Dịch Vụ Dữ Liệu Danh Mục (Master Data Service — Phase 2)
+
+*   **Port**: 8083 | **Database**: `his_master_db`
+*   **Entities**: `Department`, `Room`, `Specialty`, `Icd10Code`, `ServiceCatalog`, `Medicine` (danh mục thuốc)
+*   **API chính**: CRUD `/api/v1/master/departments`, `/api/v1/master/rooms`, `/api/v1/master/medicines`, `/api/v1/master/icd10`, `/api/v1/master/services`
+*   **Seed data**: 10 khoa, 20 phòng khám, 11 loại thuốc, 200+ mã ICD-10
+
+---
+
+### 8. Dịch Vụ Lịch Làm Việc (Schedule Service — Phase 2)
+
+*   **Port**: 8084 | **Database**: `his_schedule_db`
+*   **Entities**: `DoctorSchedule` (lịch theo ngày/ca), `DoctorLeave` (nghỉ phép)
+*   **API chính**: `GET /api/v1/schedule/doctors/{doctorId}`, `POST /api/v1/schedule`, `POST /api/v1/schedule/leave`
+*   **Feign**: Gọi `IDENTITY-SERVICE` để lấy tên/thông tin bác sĩ
+
+---
+
+### 9. Dịch Vụ Đặt Lịch Hẹn (Appointment Service — Phase 2)
+
+*   **Port**: 8085 | **Database**: `his_appointment_db`
+*   **Entities**: `Appointment` (mã AP-YYYY-XXXXX, trạng thái: PENDING → CONFIRMED → CHECKED_IN → COMPLETED / CANCELLED / NO_SHOW)
+*   **API chính**: `POST /api/v1/appointments`, `GET /api/v1/appointments/patient/{id}`, `GET /api/v1/appointments/doctor/{id}`, `PUT /api/v1/appointments/{id}/status`
+*   **Feign**: Gọi `PATIENT-SERVICE` và `IDENTITY-SERVICE`
+*   **Event phát**: `AppointmentCheckedInEvent` → Queue Service tạo số thứ tự
+
+---
+
+### 10. Dịch Vụ Hàng Đợi Khám Bệnh (Queue Service — Phase 2)
+
+*   **Port**: 8086 | **Database**: `his_queue_db`
+*   **Entities**: `QueueTicket` (số thứ tự, priority, trạng thái: WAITING → CALLED → IN_PROGRESS → COMPLETED / SKIPPED)
+*   **Priority**: 1=Cấp cứu, 2=Trẻ em/Người cao tuổi, 3=Có lịch hẹn, 4=Thường
+*   **API chính**: `POST /api/v1/queue/checkin`, `GET /api/v1/queue/doctor/{doctorId}`, `PUT /api/v1/queue/ticket/{id}/status`
+*   **WebSocket**: STOMP over SockJS tại `/ws-queue`, broadcast đến `/topic/queue/{doctorId}`
+
+---
+
+### 11. Dịch Vụ Hồ Sơ Bệnh Án Điện Tử (EMR Service — Phase 3)
+
+*   **Port**: 8087 | **Database**: `his_emr_db`
+*   **Entities**:
+    *   `Encounter` (mã EMR-YYYY-XXXXX, trạng thái: IN_PROGRESS → COMPLETED)
+    *   `VitalSigns` (chiều cao, cân nặng, BMI, nhiệt độ, mạch, huyết áp)
+    *   `Diagnosis` (chẩn đoán chính/phụ, liên kết ICD-10)
+    *   `ClinicalNote` (Subjective, Objective, Assessment, Plan – SOAP)
+*   **API chính**: `POST /api/v1/emr/encounters`, `PUT /api/v1/emr/encounters/{id}/complete`, `POST /api/v1/emr/encounters/{id}/vitals`, `POST /api/v1/emr/encounters/{id}/diagnoses`, `POST /api/v1/emr/encounters/{id}/notes`
+*   **Feign**: Gọi `PATIENT-SERVICE`, `IDENTITY-SERVICE`, `APPOINTMENT-SERVICE`, `MASTER-DATA-SERVICE`
+*   **Event phát**: `EncounterStartedEvent`, `EncounterCompletedEvent` → RabbitMQ
+
+---
+
+### 12. Dịch Vụ Kê Đơn Thuốc (Prescription Service — Phase 3)
+
+*   **Port**: 8088 | **Database**: `his_prescription_db`
+*   **Entities**:
+    *   `Prescription` (mã RX-YYYY-XXXXX, trạng thái: PENDING → DISPENSED / CANCELLED)
+    *   `PrescriptionItem` (thuốc, liều lượng, tần suất, số ngày, hướng dẫn sử dụng)
+*   **API chính**: `POST /api/v1/prescriptions`, `GET /api/v1/prescriptions/encounter/{encounterId}`, `GET /api/v1/prescriptions/patient/{patientId}`, `GET /api/v1/prescriptions/status/{status}`
+*   **Feign**: Gọi `PATIENT-SERVICE`, `IDENTITY-SERVICE`, `MASTER-DATA-SERVICE`
+*   **Event phát**: `PrescriptionCreatedEvent` → RabbitMQ (`prescription.exchange`)
+
+---
+
+### 13. Dịch Vụ Dược – Quản Lý Kho Thuốc (Pharmacy Service — Phase 4A)
+
+*   **Port**: 8089 | **Database**: `his_pharmacy_db`
+*   **Entities**:
+    *   `Medicine` (bản sao cục bộ danh mục thuốc từ Master Data)
+    *   `InventoryBatch` (lô hàng: số lô, số lượng, tồn còn lại, hạn dùng, nhà cung cấp)
+    *   `DispenseRecord` (phiếu cấp phát header)
+    *   `DispenseItem` (dòng chi tiết: lô, số lượng, đơn giá)
+    *   `InventoryTransaction` (audit log: RECEIVE / DISPENSE / EXPIRED / ADJUST)
+*   **API chính**:
+    *   `POST /api/v1/pharmacy/dispense` – Xuất kho & cấp phát đơn thuốc
+    *   `GET /api/v1/pharmacy/dispense/prescription/{id}` – Lịch sử cấp phát
+    *   `POST /api/v1/pharmacy/inventory/receive` – Nhập kho lô mới
+    *   `GET /api/v1/pharmacy/inventory/medicine/{medicineId}` – Lô khả dụng FEFO
+    *   `GET /api/v1/pharmacy/inventory/low-stock` – Cảnh báo tồn thấp
+    *   `GET /api/v1/pharmacy/inventory/expiring` – Lô sắp hết hạn
+    *   `GET /api/v1/pharmacy/medicines` – Danh sách thuốc + tồn kho
+*   **FEFO Logic**: Tự động chọn lô hàng có hạn dùng sớm nhất khi cấp phát để giảm thiểu hao hụt thuốc.
+*   **Cron Job**: `@Scheduled(cron = "0 0 1 * * *")` – Tự động expire lô hàng hết hạn lúc 1:00 AM mỗi ngày.
+*   **Feign**: Gọi `PRESCRIPTION-SERVICE`, `MASTER-DATA-SERVICE`, `IDENTITY-SERVICE`
+*   **Event lắng nghe**: `PrescriptionCreatedEvent` từ `prescription.exchange`
+*   **Event phát**: `PrescriptionDispensedEvent` → `billing.exchange`
+*   **Unit Tests**: 8 tests – 0 failures (BUILD SUCCESS)
+
+---
+
 ### 6. Ứng Dụng Giao Diện Người Dùng (Frontend React & Ant Design)
 
-Giao diện người dùng được thiết kế tỉ mỉ, mượt mà theo phong cách **Glassmorphism**, sử dụng thư viện UI Components **Ant Design**.
+Giao diện người dùng được thiết kế theo phong cách **Glassmorphism**, sử dụng thư viện UI Components **Ant Design**.
 
 *   **Quản Lý Đăng Nhập & Hồ Sơ (AuthContext)**: Lớp [AuthContext.jsx](file:///d:/HTTT18B/KLTN/NovaCare_v2/frontend/src/context/AuthContext.jsx) lưu trữ trạng thái người dùng đăng nhập trong Context và đồng bộ vào LocalStorage. Khi đăng nhập thành công, tự động gọi API `/me` để lấy thông tin thực và gán quyền. Hàm `logout()` xóa sạch bộ nhớ đệm và token y tế để đảm bảo an toàn.
-*   **Menu & Định Tuyến Phân Quyền (RBAC)**:
-    *   **Sidebar**: Chỉ hiển thị menu tương ứng với vai trò của tài khoản:
-        *   `ADMIN`: Xem tất cả (Tổng quan, Bệnh nhân, Lịch hẹn, Quản trị hệ thống).
-        *   `DOCTOR`: Xem Tổng quan, Bệnh nhân, Lịch hẹn.
-        *   `PATIENT`: Chỉ xem Hồ sơ sức khỏe cá nhân và danh sách Lịch hẹn.
-    *   **Bảo vệ URL (ProtectedRoute)**: Chặn đứng truy cập thủ công thông qua gõ địa chỉ trên trình duyệt. Người dùng không có quyền tương ứng truy cập sẽ hiển thị màn hình báo lỗi `403 Forbidden` của Ant Design vô cùng chuyên nghiệp.
-*   **Thông Tin Cá Nhân Dropdown & Badge**:
-    *   Tại Header, Dropdown avatar hiển thị tên người dùng kèm **Role Badge** có màu sắc phân biệt trực quan: `ADMIN` (Badge Đỏ), `DOCTOR` (Badge Xanh Dương), `PATIENT` (Badge Lục).
-    *   **ProfileModal**: Thiết kế Glassmorphism tuyệt đẹp dạng Card hiển thị toàn bộ chi tiết tài khoản: Email, Tên tài khoản, Ngày tham gia hệ thống và trạng thái hoạt động thực của người dùng.
-*   **Trang Quản Trị Nhân Sự (StaffManagement)**:
-    *   Tuyến đường `/admin/settings` (chỉ hiển thị cho `ADMIN`). Cho phép điền Form tạo mới nhân sự y tế bao gồm các trường thông tin hành chính, số chứng chỉ hành nghề, khoa phòng và mã phòng phân công thực tế của bác sĩ.
+*   **Menu & Định Tuyến Phân Quyền (RBAC)** — `Sidebar.jsx` hiển thị menu theo vai trò:
+    *   `ADMIN`: Dashboard, Quản lý Master Data (Khoa, Phòng, Thuốc, ICD-10), Nhân sự, Người dùng.
+    *   `DOCTOR`: Dashboard, Bệnh nhân, Lịch hẹn, Hàng đợi, Khám bệnh (EMR), Kê đơn.
+    *   `RECEPTIONIST`: Dashboard, Lịch hẹn, Hàng đợi.
+    *   `PATIENT`: Dashboard, Lịch hẹn của tôi, Đơn thuốc của tôi.
+    *   `PHARMACIST`: Cấp phát thuốc, Quản lý tồn kho.
+*   **Bảo vệ URL (ProtectedRoute)**: Chặn truy cập thủ công. Người dùng không có quyền sẽ thấy màn hình `403 Forbidden`.
+*   **Trang Admin**:
+    *   `StaffManagement`: Form tạo mới & danh sách nhân sự y tế.
+    *   `UserManagement`: Danh sách tài khoản người dùng.
+    *   `MasterDataManagement`: CRUD Khoa, Phòng, Dịch vụ, Thuốc, ICD-10.
+*   **Trang Doctor**:
+    *   `DoctorSchedule`: Xem lịch làm việc tuần.
+    *   `DoctorQueue`: Hàng đợi bệnh nhân theo phòng khám (WebSocket real-time).
+    *   `EMRExamination`: Khám bệnh – ghi VitalSigns, Diagnosis, ClinicalNotes (SOAP), kê đơn thuốc.
+    *   `DoctorPatients`: Danh sách & lịch sử bệnh nhân đã khám.
+*   **Trang Receptionist**:
+    *   `AppointmentManagement`: Quản lý lịch hẹn, xác nhận, check-in.
+    *   `QueueManagement`: Màn hình điều phối hàng đợi.
+*   **Trang Patient**:
+    *   `PatientAppointments`: Đặt lịch hẹn trực tuyến, xem lịch hẹn hiện tại.
+    *   `PatientPrescriptions`: Xem danh sách đơn thuốc cá nhân.
+*   **Trang Pharmacist**:
+    *   `PharmacistDashboard`: Danh sách đơn thuốc PENDING, modal cấp phát FEFO tự động, xác nhận/từ chối.
+    *   `PharmacyInventory`: Danh sách tồn kho, drawer chi tiết lô hàng, modal nhập kho mới.
 
 ---
 
@@ -347,27 +472,44 @@ Truy cập ứng dụng tại `http://localhost:5173/login`.
 
 ### 3. Kế Hoạch Phát Triển Các Hạng Mục Tiếp Theo (Next Implementation Steps)
 
-Dưới đây là kế hoạch chi tiết cần tiếp tục phát triển ngay trong các phiên làm việc tiếp theo để hoàn thiện hệ thống NovaCare HIS:
+#### ✅ ĐÃ HOÀN THÀNH — Phase 1: Foundation
+*   Identity Service, Patient Service, AI Service, API Gateway, Discovery Server, RabbitMQ, Redis.
+*   Frontend: Login/Register, RBAC Dashboard, Admin (User Management, Staff Management).
 
-#### Bước A: Hoàn Thiện Hồ Sơ Bệnh Nhân (Patient Setup Workflow)
-*   **Mục tiêu**: Bệnh nhân sau khi tự đăng ký tài khoản online (đang có trạng thái `PENDING_SETUP`) có thể tự bổ sung thông tin CCCD, BHYT, giới tính, ngày sinh thực để chuyển trạng thái sang `ACTIVE`.
-*   **Phần việc Backend**:
-    *   Viết API `PUT /api/v1/patients/profile/setup` cho phép cập nhật thông tin cá nhân.
-    *   Logic kiểm tra chống trùng lặp CCCD/BHYT tương tự như luồng đăng ký tại quầy. Nếu thông tin hợp lệ, cập nhật trạng thái hồ sơ sang `ACTIVE`.
+#### ✅ ĐÃ HOÀN THÀNH — Phase 2: Operational Workflow
+*   **Master Data Service** (port 8083): Department, Room, Specialty, ICD-10, ServiceCatalog, Medicine (Catalog).
+*   **Schedule Service** (port 8084): DoctorSchedule, DoctorLeave.
+*   **Appointment Service** (port 8085): Appointment booking, check-in, Feign calls đến Patient & Identity.
+*   **Queue Service** (port 8086): QueueTicket, WebSocket real-time gọi số thứ tự.
+*   Frontend: Patient (Đặt lịch, xem lịch hẹn), Receptionist (Quản lý lịch hẹn, check-in, hàng đợi), Doctor (Xem lịch, hàng đợi).
+
+#### ✅ ĐÃ HOÀN THÀNH — Phase 3: Clinical Workflow
+*   **EMR Service** (port 8087): Encounter (số thứ tự EMR-YYYY-XXXXX), VitalSigns, Diagnosis (ICD-10), ClinicalNotes (SOAP). Phát sự kiện `EncounterStartedEvent`, `EncounterCompletedEvent`.
+*   **Prescription Service** (port 8088): Prescription (số đơn RX-YYYY-XXXXX), PrescriptionItems. Phát sự kiện `PrescriptionCreatedEvent`. API lọc đơn theo trạng thái hỗ trợ Dược.
+*   Frontend: Doctor (Khám bệnh EMR đầy đủ, kê đơn thuốc), Patient (Xem đơn thuốc).
+
+#### ✅ ĐÃ HOÀN THÀNH — Phase 4A: Pharmacy Service
+*   **Pharmacy Service** (port 8089): Quản lý kho thuốc theo lô (FEFO), nhập kho, cấp phát đơn thuốc, audit log giao dịch, cron job tự expire lô hàng.
+    *   Entities: `Medicine`, `InventoryBatch`, `DispenseRecord`, `DispenseItem`, `InventoryTransaction`.
+    *   Flyway V1 (schema) + V2 (11 thuốc mẫu, 7 lô hàng seed data).
+    *   Unit Tests: 8/8 passed.
+    *   RabbitMQ: Lắng nghe `PrescriptionCreatedEvent`, phát `PrescriptionDispensedEvent` → `billing.exchange`.
+*   Frontend: Pharmacist (Dashboard cấp phát FEFO, Quản lý tồn kho, Nhập kho).
+
+#### 🔜 BƯỚC TIẾP THEO — Phase 4B: Billing Service
+
+*   **Mục tiêu**: Tính tiền tự động khi hoàn thành lượt khám và cấp phát thuốc.
+*   **Phần việc Backend** (`billing-service`, port 8090, database `his_billing_db`):
+    *   Lắng nghe `PrescriptionDispensedEvent` từ RabbitMQ để tạo invoice.
+    *   Lắng nghe `EncounterCompletedEvent` để cộng phí dịch vụ khám.
+    *   Entity: `Invoice`, `InvoiceItem`, `Payment`.
+    *   API: `GET /api/v1/billing/invoices/patient/{patientId}`, `POST /api/v1/billing/pay`, `GET /api/v1/billing/invoices/{id}`.
 *   **Phần việc Frontend**:
-    *   Xây dựng màn hình hoàn thiện hồ sơ y tế dành riêng cho bệnh nhân khi họ đăng nhập mà tài khoản vẫn ở trạng thái `PENDING_SETUP`. Dùng modal hoặc trang riêng để hướng dẫn họ điền thông tin CCCD/BHYT.
+    *   Trang Accountant Dashboard: Danh sách hóa đơn, xác nhận thanh toán.
+    *   Trang Patient: Xem hóa đơn và lịch sử thanh toán.
 
-#### Bước B: Trang Quản Lý Danh Sách Nhân Sự Y Tế (Staff Directory)
-*   **Mục tiêu**: Cung cấp giao diện cho Admin để hiển thị, chỉnh sửa thông tin hoặc đình chỉ hoạt động của nhân sự y tế.
-*   **Phần việc Backend**:
-    *   Viết API `GET /api/v1/admin/staff` để lấy danh sách nhân viên y tế kèm phân trang và bộ lọc theo Khoa (Department), Tên, hoặc Trạng thái hoạt động.
-*   **Phần việc Frontend**:
-    *   Thiết kế bảng danh sách nhân viên y tế tại `/admin/settings` (bên cạnh Form tạo mới). Thêm các nút thao tác nhanh (Chỉnh sửa chuyên khoa, Vô hiệu hóa tài khoản).
+#### 🔜 BƯỚC SAU — Phase 4C: Notification Service
 
-#### Bước C: Triển Khai Phân Hệ Quản Lý Lịch Hẹn (Appointment-Service)
-*   **Mục tiêu**: Cho phép bệnh nhân đặt lịch hẹn khám bệnh trực tuyến với bác sĩ theo khung giờ phòng khám.
-*   **Phần việc cần làm**:
-    *   Khởi tạo microservice mới `appointment-service` kết nối với database `his_appointment_db`.
-    *   Định nghĩa Entity `Appointment` chứa: `id` (Long), `patientId` (Long), `doctorId` (Long), `appointmentDate` (LocalDate), `timeSlot` (String), `status` (Enum: `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`), `symptoms` (String).
-    *   Tích hợp OpenFeign để `appointment-service` gọi sang `identity-service` truy vấn thông tin bác sĩ (`StaffProfile`) và gọi sang `patient-service` truy vấn hồ sơ bệnh nhân (`Patient`).
-    *   Viết API đặt lịch khám cho bệnh nhân trên Frontend và giao diện duyệt lịch khám cho bộ phận tiếp đón bệnh viện.
+*   **Mục tiêu**: Gửi email/SMS thông báo xác nhận lịch hẹn, nhắc lịch khám cho bệnh nhân.
+*   Lắng nghe các sự kiện: `AppointmentCreatedEvent`, `AppointmentReminderEvent`, `PrescriptionDispensedEvent`.
+*   Tích hợp email (JavaMailSender/SendGrid) hoặc SMS gateway.

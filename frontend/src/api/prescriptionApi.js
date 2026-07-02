@@ -12,6 +12,9 @@ export const prescriptionApi = {
   getPrescriptionsByPatient: (patientId) =>
     axiosClient.get(`${PRESCRIPTION_BASE}/patient/${patientId}`),
 
+  getPrescriptionsByStatus: (status) =>
+    axiosClient.get(`${PRESCRIPTION_BASE}/status/${status}`),
+
   getPrescriptionById: (id) =>
     axiosClient.get(`${PRESCRIPTION_BASE}/${id}`),
 

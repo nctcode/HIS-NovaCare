@@ -2,7 +2,8 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Calendar, Settings, Activity, 
-  Building2, DoorOpen, Stethoscope, FileSpreadsheet, HeartPulse 
+  Building2, DoorOpen, Stethoscope, FileSpreadsheet, HeartPulse,
+  Pill, Package, CreditCard, DollarSign, Bell
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROLES, getDashboardPath } from '../../utils/roles';
@@ -83,6 +84,42 @@ const Sidebar = () => {
       icon: <FileSpreadsheet size={20} />, 
       path: '/patient/prescriptions', 
       roles: [ROLES.PATIENT] 
+    },
+    { 
+      name: 'Cấp phát thuốc', 
+      icon: <Pill size={20} />, 
+      path: '/pharmacist/dashboard', 
+      roles: [ROLES.PHARMACIST, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Quản lý tồn kho', 
+      icon: <Package size={20} />, 
+      path: '/pharmacist/inventory', 
+      roles: [ROLES.PHARMACIST, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Thu viện phí', 
+      icon: <DollarSign size={20} />, 
+      path: '/accountant/dashboard', 
+      roles: [ROLES.ACCOUNTANT, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Quản lý tạm ứng', 
+      icon: <CreditCard size={20} />, 
+      path: '/accountant/deposits', 
+      roles: [ROLES.ACCOUNTANT, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Hóa đơn của tôi', 
+      icon: <FileSpreadsheet size={20} />, 
+      path: '/patient/billing', 
+      roles: [ROLES.PATIENT] 
+    },
+    { 
+      name: 'Thông báo', 
+      icon: <Bell size={20} />, 
+      path: '/notifications', 
+      roles: Object.values(ROLES) 
     },
     
     // Doctor/Nurse schedule

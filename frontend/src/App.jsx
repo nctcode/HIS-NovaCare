@@ -37,6 +37,13 @@ import DoctorPatients from './pages/doctor/emr/DoctorPatients'
 import DoctorExamination from './pages/doctor/emr/DoctorExamination'
 import PatientPrescriptions from './pages/patient/prescriptions/PatientPrescriptions'
 import DoctorPrescriptions from './pages/doctor/prescriptions/DoctorPrescriptions'
+import PharmacistDashboard from './pages/pharmacist/dashboard/PharmacistDashboard'
+import PharmacyInventory from './pages/pharmacist/inventory/PharmacyInventory'
+import AccountantDashboard from './pages/accountant/AccountantDashboard'
+import InvoiceDetail from './pages/accountant/InvoiceDetail'
+import DepositManagement from './pages/accountant/DepositManagement'
+import PatientBilling from './pages/patient/billing/PatientBilling'
+import NotificationsPage from './pages/shared/NotificationsPage'
 
 
 
@@ -119,16 +126,48 @@ function App() {
           <Route 
             path="/pharmacist/dashboard" 
             element={
-              <ProtectedRoute allowedRoles={[ROLES.PHARMACIST]}>
-                <AdminLayout><PatientDashboard /></AdminLayout>
+              <ProtectedRoute allowedRoles={[ROLES.PHARMACIST, ROLES.ADMIN]}>
+                <AdminLayout><PharmacistDashboard /></AdminLayout>
               </ProtectedRoute>
             } 
           />
           <Route 
             path="/accountant/dashboard" 
             element={
-              <ProtectedRoute allowedRoles={[ROLES.ACCOUNTANT]}>
-                <AdminLayout><PatientDashboard /></AdminLayout>
+              <ProtectedRoute allowedRoles={[ROLES.ACCOUNTANT, ROLES.ADMIN]}>
+                <AdminLayout><AccountantDashboard /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/accountant/invoice/:id" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.ACCOUNTANT, ROLES.ADMIN]}>
+                <AdminLayout><InvoiceDetail /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/accountant/deposits" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.ACCOUNTANT, ROLES.ADMIN]}>
+                <AdminLayout><DepositManagement /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/patient/billing" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.PATIENT]}>
+                <AdminLayout><PatientBilling /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/notifications" 
+            element={
+              <ProtectedRoute allowedRoles={allRolesList}>
+                <AdminLayout><NotificationsPage /></AdminLayout>
               </ProtectedRoute>
             } 
           />
@@ -239,6 +278,14 @@ function App() {
           <Route 
             path="/queue/display/:doctorId" 
             element={<QueueDisplay />} 
+          />
+          <Route 
+            path="/pharmacist/inventory" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.PHARMACIST, ROLES.ADMIN]}>
+                <AdminLayout><PharmacyInventory /></AdminLayout>
+              </ProtectedRoute>
+            } 
           />
 
 
