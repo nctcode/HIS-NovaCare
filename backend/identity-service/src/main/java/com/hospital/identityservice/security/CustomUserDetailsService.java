@@ -17,10 +17,21 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.userAccountRepository = userAccountRepository;
     }
 
+    /**
+     * Tìm user bằng username hoặc email (hỗ trợ đăng nhập linh hoạt).
+     * Spring Security gọi method này với giá trị loginId.
+     */
     @Override
-    public UserDetails loadUserByUsername(String username) {
-        UserAccount account = userAccountRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    public UserDetails loadUserByUsername(String loginId) throws UsernameNotFoundException {
+        // Ưu tiên tìm bằng email nếu có dấu '@', ngược lại dùng username
+        UserAccount account;
+        if (loginId != null && loginId.contains("@")) {
+            account = userAccountRepository.findByEmail(loginId)
+                    .orElseThrow(() -> new UsernameNotFoundException("Email không tồn tại: " + loginId));
+        } else {
+            account = userAccountRepository.findByUsername(loginId)
+                    .orElseThrow(() -> new UsernameNotFoundException("Username không tồn tại: " + loginId));
+        }
 
         String[] authorities = account.getRoles().stream()
                 .map(role -> "ROLE_" + role.name())

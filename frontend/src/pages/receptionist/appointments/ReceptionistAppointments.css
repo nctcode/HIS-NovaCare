@@ -1,0 +1,59 @@
+.receptionist-appointments-container {
+  padding: 8px 32px 32px;
+  text-align: left;
+}
+
+.page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.filter-card {
+  border-radius: 12px !important;
+}
+
+.table-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.code-text {
+  color: var(--primary-color) !important;
+  font-family: monospace;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+.patient-avatar-small-rec {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.doctor-avatar-small-rec {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.confirm-action-btn {
+  background-color: #52c41a;
+  border-color: #52c41a;
+}
+
+.confirm-action-btn:hover {
+  background-color: #73d13d !important;
+  border-color: #73d13d !important;
+}
+
+.checkin-action-btn {
+  background-color: #1890ff;
+  border-color: #1890ff;
+}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Input, Modal, Form, DatePicker, Select, Space, Tag, message, Drawer, Timeline, Card, Row, Col } from 'antd';
 import { PlusOutlined, SearchOutlined, EyeOutlined, UserOutlined, PhoneOutlined, IdcardOutlined, MedicineBoxOutlined } from '@ant-design/icons';
-import axiosClient from '../../api/axiosClient';
+import axiosClient from '../../services/api';
 import dayjs from 'dayjs';
 import './PatientManagement.css';
 

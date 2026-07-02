@@ -7,5 +7,6 @@ public enum Role {
     NURSE,
     RECEPTIONIST,
     PHARMACIST,
+    ACCOUNTANT,
     LAB_TECH
 }

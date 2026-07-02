@@ -1,0 +1,88 @@
+.doctor-queue-container {
+  padding: 8px 32px 32px;
+  text-align: left;
+}
+
+.page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.table-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.serving-status-card {
+  border-radius: 12px !important;
+}
+
+.serving-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.pulse-serving-status {
+  font-size: 0.9rem;
+  color: #8c8c8c;
+  margin-bottom: 12px;
+}
+
+.serving-num {
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.serving-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.serving-desc {
+  font-size: 0.85rem;
+  color: #8c8c8c;
+}
+
+.serving-card-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.start-exam-btn {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.complete-exam-btn {
+  background-color: #52c41a;
+  border-color: #52c41a;
+}
+
+.complete-exam-btn:hover {
+  background-color: #73d13d !important;
+  border-color: #73d13d !important;
+}
+
+.patient-avatar-small-doc {
+  background-color: #f6ffed;
+  color: #52c41a;
+}

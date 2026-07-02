@@ -1,0 +1,84 @@
+/* MasterManagement.css - Premium Glassmorphism & Custom Styling for NovaCare Master Data panels */
+
+.master-page-container {
+  padding: 12px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.master-card {
+  background: var(--surface-color) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: var(--border-radius) !important;
+  box-shadow: var(--box-shadow) !important;
+  transition: var(--transition) !important;
+}
+
+.master-card:hover {
+  box-shadow: var(--box-shadow-hover) !important;
+}
+
+.page-header-row {
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.page-icon {
+  font-size: 28px;
+  color: var(--primary-color);
+  background: var(--primary-light);
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.master-table .ant-table {
+  background: transparent !important;
+}
+
+.master-table .ant-table-thead > tr > th {
+  background: var(--primary-light) !important;
+  color: var(--primary-color) !important;
+  font-weight: 600 !important;
+}
+
+.master-table .ant-table-tbody > tr:hover > td {
+  background: rgba(0, 82, 204, 0.03) !important;
+  cursor: pointer;
+}
+
+.btn-add {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+  border: none !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(0, 82, 204, 0.2) !important;
+  transition: var(--transition) !important;
+}
+
+.btn-add:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 15px rgba(0, 82, 204, 0.3) !important;
+}
+
+.btn-edit {
+  color: var(--primary-color) !important;
+}
+
+.btn-edit:hover {
+  background-color: var(--primary-light) !important;
+}

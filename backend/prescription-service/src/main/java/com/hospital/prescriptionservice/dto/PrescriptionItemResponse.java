@@ -1,0 +1,24 @@
+package com.hospital.prescriptionservice.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+public class PrescriptionItemResponse {
+    private Long id;
+    private Long medicineId;
+    private String medicineCode;
+    private String medicineName;
+    private String unit;
+    private BigDecimal unitPrice;
+    private String dosage;
+    private String frequency;
+    private Integer durationDays;
+    private Integer quantity;
+    private String instructions;
+    private Boolean isSubstituteAllowed;
+    private BigDecimal amount;
+}

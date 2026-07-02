@@ -1,0 +1,44 @@
+.doctor-appointments-container {
+  padding: 8px 32px 32px;
+  text-align: left;
+}
+
+.page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.filter-card {
+  border-radius: 12px !important;
+}
+
+.table-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.code-text {
+  color: var(--primary-color) !important;
+  font-family: monospace;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+.patient-avatar-small-doc {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.details-descriptions .ant-descriptions-item-label {
+  font-weight: 600;
+  width: 180px;
+}

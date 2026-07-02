@@ -1,0 +1,92 @@
+.patient-appointments-container {
+  padding: 8px 32px 32px;
+  text-align: left;
+}
+
+.page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.book-btn {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #1890ff 100%);
+  border: none;
+  box-shadow: 0 4px 10px rgba(24, 144, 255, 0.25);
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.book-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(24, 144, 255, 0.4);
+}
+
+.table-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.code-text {
+  color: var(--primary-color) !important;
+  font-family: monospace;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+.doctor-avatar-small {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+/* Modal and Form Styling */
+.modal-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.modal-header-title .anticon {
+  color: var(--primary-color);
+}
+
+.booking-form {
+  margin-top: 20px;
+}
+
+.form-info-box {
+  background-color: #f5f5f5;
+  border-left: 4px solid var(--primary-color);
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.form-info-box .anticon {
+  color: var(--primary-color);
+  margin-top: 3px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.confirm-booking-btn {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #1890ff 100%);
+  border: none;
+  font-weight: 600;
+}

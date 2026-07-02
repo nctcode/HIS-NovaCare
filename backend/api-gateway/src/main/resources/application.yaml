@@ -12,11 +12,52 @@ spring:
           uri: lb://IDENTITY-SERVICE
           predicates:
             - Path=/api/v1/auth/**
-        
+
+        - id: identity-service-admin
+          uri: lb://IDENTITY-SERVICE
+          predicates:
+            - Path=/api/v1/admin/**
+
+        - id: identity-service-staff
+          uri: lb://IDENTITY-SERVICE
+          predicates:
+            - Path=/api/v1/staff/**
+
         - id: patient-service
           uri: lb://PATIENT-SERVICE
           predicates:
             - Path=/api/v1/patients/**
+
+        - id: master-data-service
+          uri: lb://MASTER-DATA-SERVICE
+          predicates:
+            - Path=/api/v1/master/**
+
+        - id: schedule-service
+          uri: lb://SCHEDULE-SERVICE
+          predicates:
+            - Path=/api/v1/schedule/**
+
+        - id: appointment-service
+          uri: lb://APPOINTMENT-SERVICE
+          predicates:
+            - Path=/api/v1/appointments/**
+
+        - id: queue-service
+          uri: lb://QUEUE-SERVICE
+          predicates:
+            - Path=/api/v1/queue/**, /ws-queue/**
+
+        - id: emr-service
+          uri: lb://EMR-SERVICE
+          predicates:
+            - Path=/api/v1/emr/**
+
+        - id: prescription-service
+          uri: lb://PRESCRIPTION-SERVICE
+          predicates:
+            - Path=/api/v1/prescriptions/**
+
 
 server:
   port: 8080

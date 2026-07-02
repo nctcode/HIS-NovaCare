@@ -1,0 +1,114 @@
+.receptionist-queue-container {
+  padding: 8px 32px 32px;
+  text-align: left;
+}
+
+.page-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  color: var(--text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.table-card {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.code-text {
+  color: var(--primary-color) !important;
+  font-family: monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+.pat-avt-rec {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.batch-btn {
+  background-color: #52c41a;
+  border-color: #52c41a;
+  font-weight: 600;
+}
+
+.batch-btn:hover {
+  background-color: #73d13d !important;
+  border-color: #73d13d !important;
+}
+
+.reception-action-btn {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #1890ff 100%);
+  border: none;
+  font-weight: 600;
+}
+
+/* Kiosk Serving Box style */
+.current-serving-box {
+  background: linear-gradient(145deg, #fafafa 0%, #f0f5ff 100%);
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 16px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.serving-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #8c8c8c;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.serving-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.serving-ticket {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  line-height: 1;
+}
+
+.serving-patient {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.serving-empty {
+  text-align: center;
+  color: #8c8c8c;
+  font-style: italic;
+  padding: 12px 0;
+}
+
+.call-next-btn {
+  background: linear-gradient(135deg, #1890ff 0%, #52c41a 100%);
+  border: none;
+  box-shadow: 0 4px 10px rgba(82, 196, 26, 0.25);
+  font-weight: 700;
+  transition: all 0.3s;
+}
+
+.call-next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(82, 196, 26, 0.4);
+}

@@ -62,10 +62,13 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_identity_db
       - DB_USERNAME=postgres
       - DB_PASSWORD=root
+      - RABBITMQ_HOST=rabbitmq
     depends_on:
       postgres:
         condition: service_healthy
       discovery-server:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
       - novacare_net
@@ -138,6 +141,162 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    networks:
+      - novacare_net
+
+  master-data-service:
+    build:
+      context: ./master-data-service
+    container_name: novacare-master-data-service
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_master_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - novacare_net
+
+  schedule-service:
+    build:
+      context: ./schedule-service
+    container_name: novacare-schedule-service
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_schedule_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - IDENTITY_URI=http://identity-service:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - novacare_net
+
+  appointment-service:
+    build:
+      context: ./appointment-service
+    container_name: novacare-appointment-service
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_appointment_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - RABBITMQ_HOST=rabbitmq
+      - JWT_SECRET=change-this-secret-to-at-least-256-bits-before-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      patient-service:
+        condition: service_started
+      schedule-service:
+        condition: service_started
+    networks:
+      - novacare_net
+
+  queue-service:
+    build:
+      context: ./queue-service
+    container_name: novacare-queue-service
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_queue_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - RABBITMQ_HOST=rabbitmq
+      - JWT_SECRET=change-this-secret-to-at-least-256-bits-before-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      patient-service:
+        condition: service_started
+      appointment-service:
+        condition: service_started
+    networks:
+      - novacare_net
+
+  emr-service:
+    build:
+      context: ./emr-service
+    container_name: novacare-emr-service
+    restart: unless-stopped
+    ports:
+      - "8087:8087"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_emr_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - RABBITMQ_HOST=rabbitmq
+      - JWT_SECRET=change-this-secret-to-at-least-256-bits-before-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      patient-service:
+        condition: service_started
+      appointment-service:
+        condition: service_started
+    networks:
+      - novacare_net
+
+  prescription-service:
+    build:
+      context: ./prescription-service
+    container_name: novacare-prescription-service
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/his_prescription_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - DB_HOST=postgres
+      - RABBITMQ_HOST=rabbitmq
+      - JWT_SECRET=change-this-secret-to-at-least-256-bits-before-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      patient-service:
+        condition: service_started
+      emr-service:
+        condition: service_started
+      master-data-service:
+        condition: service_started
     networks:
       - novacare_net
 

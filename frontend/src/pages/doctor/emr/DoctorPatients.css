@@ -1,0 +1,31 @@
+.doctor-patients-container {
+  padding: 24px;
+}
+
+.doctor-patients-container .page-header-flex {
+  margin-bottom: 24px;
+}
+
+.doctor-patients-container .page-title {
+  color: var(--text-color);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.doctor-patients-container .glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.history-timeline-card {
+  border-radius: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.history-timeline-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-color: var(--primary-color);
+}

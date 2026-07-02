@@ -3,6 +3,7 @@ package com.hospital.patientservice.controller;
 import com.hospital.patientservice.domain.Encounter;
 import com.hospital.patientservice.domain.Patient;
 import com.hospital.patientservice.dto.EncounterRequest;
+import com.hospital.patientservice.dto.PatientRegistrationRequest;
 import com.hospital.patientservice.dto.PatientRequest;
 import com.hospital.patientservice.service.PatientService;
 import jakarta.validation.Valid;
@@ -34,6 +35,17 @@ public class PatientController {
         return patientService.searchPatients(query);
     }
 
+    /**
+     * API đăng ký bệnh nhân mới với Deduplication Logic.
+     * Trả về lỗi 409 CONFLICT nếu CCCD/BHYT đã tồn tại kèm mã bệnh nhân.
+     */
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Patient registerPatient(@Valid @RequestBody PatientRegistrationRequest request) {
+        return patientService.registerPatient(request);
+    }
+
+    /** Giữ lại cho lễ tân/admin tạo hồ sơ nhanh từ Dashboard */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Patient createPatient(@Valid @RequestBody PatientRequest request) {
@@ -51,3 +63,4 @@ public class PatientController {
         return patientService.addEncounter(id, request);
     }
 }
+
