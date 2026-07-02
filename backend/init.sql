@@ -6,3 +6,6 @@ CREATE DATABASE his_schedule_db;
 CREATE DATABASE his_queue_db;
 CREATE DATABASE his_emr_db;
 CREATE DATABASE his_prescription_db;
+CREATE DATABASE his_pharmacy_db;
+CREATE DATABASE his_billing_db;
+CREATE DATABASE his_notification_db;

@@ -33,6 +33,11 @@ public class ServiceCatalogController {
         return ResponseEntity.ok(service.getById(id));
     }
 
+    @GetMapping("/code/{code}")
+    public ResponseEntity<ServiceCatalog> getByCode(@PathVariable String code) {
+        return ResponseEntity.ok(service.getByCode(code));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ServiceCatalog> create(@Valid @RequestBody ServiceCatalog serviceCatalog) {

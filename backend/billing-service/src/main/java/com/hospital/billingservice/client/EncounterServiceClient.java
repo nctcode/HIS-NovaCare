@@ -1,0 +1,14 @@
+package com.hospital.billingservice.client;
+
+import com.hospital.billingservice.config.FeignConfig;
+import com.hospital.billingservice.dto.EncounterResponseDto;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@FeignClient(name = "EMR-SERVICE", configuration = FeignConfig.class)
+public interface EncounterServiceClient {
+
+    @GetMapping("/api/v1/emr/encounters/{id}")
+    EncounterResponseDto getEncounterById(@PathVariable("id") Long id);
+}

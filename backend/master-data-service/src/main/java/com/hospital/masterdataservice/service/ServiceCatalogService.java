@@ -35,6 +35,12 @@ public class ServiceCatalogService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dịch vụ y tế với ID: " + id));
     }
 
+    @Transactional(readOnly = true)
+    public ServiceCatalog getByCode(String code) {
+        return repository.findByServiceCode(code)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dịch vụ y tế với mã: " + code));
+    }
+
     @Transactional
     public ServiceCatalog create(ServiceCatalog serviceCatalog) {
         if (repository.findByServiceCode(serviceCatalog.getServiceCode()).isPresent()) {

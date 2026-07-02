@@ -58,6 +58,21 @@ spring:
           predicates:
             - Path=/api/v1/prescriptions/**
 
+        - id: pharmacy-service
+          uri: lb://PHARMACY-SERVICE
+          predicates:
+            - Path=/api/v1/pharmacy/**
+
+        - id: billing-service
+          uri: lb://BILLING-SERVICE
+          predicates:
+            - Path=/api/v1/billing/**
+
+        - id: notification-service
+          uri: lb://NOTIFICATION-SERVICE
+          predicates:
+            - Path=/api/v1/notifications/**
+
 
 server:
   port: 8080

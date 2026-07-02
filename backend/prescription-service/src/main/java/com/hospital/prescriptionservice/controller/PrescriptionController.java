@@ -51,6 +51,12 @@ public class PrescriptionController {
         return ResponseEntity.ok(service.getByPatient(patientId));
     }
 
+    @GetMapping("/status/{status}")
+    @PreAuthorize("hasAnyRole('DOCTOR','PHARMACIST','ADMIN')")
+    public ResponseEntity<List<PrescriptionResponse>> getByStatus(@PathVariable PrescriptionStatus status) {
+        return ResponseEntity.ok(service.getByStatus(status));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PrescriptionResponse> getById(
             @PathVariable Long id,

@@ -279,6 +279,33 @@ public class PrescriptionService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<PrescriptionResponse> getByStatus(PrescriptionStatus status) {
+        log.info("Fetching prescriptions with status: {}", status);
+        List<Prescription> list = repository.findByStatus(status);
+        if (list.isEmpty()) return new ArrayList<>();
+
+        return list.stream()
+                .map(p -> {
+                    String patientName = "N/A";
+                    try {
+                        PatientSummaryDto patient = patientClient.getPatientSummary(p.getPatientId());
+                        if (patient != null) patientName = patient.getFullName();
+                    } catch (Exception e) {
+                        log.warn("Failed to fetch patient name: {}", e.getMessage());
+                    }
+                    String doctorName = "N/A";
+                    try {
+                        StaffSummaryDto doctor = identityClient.getStaffSummary(p.getDoctorId());
+                        if (doctor != null) doctorName = doctor.getFullName();
+                    } catch (Exception e) {
+                        log.warn("Failed to fetch doctor name: {}", e.getMessage());
+                    }
+                    return mapToResponse(p, patientName, doctorName);
+                })
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public void cancelPrescription(Long id) {
         updateStatus(id, PrescriptionStatus.CANCELLED);
