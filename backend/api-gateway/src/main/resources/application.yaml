@@ -73,6 +73,16 @@ spring:
           predicates:
             - Path=/api/v1/notifications/**
 
+        - id: lab-service
+          uri: lb://LAB-SERVICE
+          predicates:
+            - Path=/api/v1/lab/**
+
+        - id: ris-service
+          uri: lb://RIS-SERVICE
+          predicates:
+            - Path=/api/v1/ris/**
+
 
 server:
   port: 8080

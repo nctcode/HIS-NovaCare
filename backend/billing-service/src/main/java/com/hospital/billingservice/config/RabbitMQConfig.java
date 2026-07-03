@@ -22,6 +22,10 @@ public class RabbitMQConfig {
     public static final String BILLING_PRESCRIPTION_DISPENSED_QUEUE = "billing.prescription.dispensed.queue";
     public static final String PRESCRIPTION_DISPENSED_ROUTING_KEY = "prescription.dispensed";
 
+    public static final String LAB_EXCHANGE = "lab.exchange";
+    public static final String LAB_RESULT_READY_ROUTING_KEY = "lab.result.ready";
+    public static final String BILLING_LAB_RESULT_READY_QUEUE = "billing.lab.result.ready.queue";
+
     @Bean
     public TopicExchange billingExchange() {
         return new TopicExchange(BILLING_EXCHANGE);
@@ -58,6 +62,44 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(billingPrescriptionDispensedQueue())
                 .to(billingExchange())
                 .with(PRESCRIPTION_DISPENSED_ROUTING_KEY);
+    }
+
+    @Bean
+    public TopicExchange labExchange() {
+        return new TopicExchange(LAB_EXCHANGE);
+    }
+
+    @Bean
+    public Queue billingLabResultReadyQueue() {
+        return QueueBuilder.durable(BILLING_LAB_RESULT_READY_QUEUE).build();
+    }
+
+    @Bean
+    public Binding bindingLabResultReady() {
+        return BindingBuilder.bind(billingLabResultReadyQueue())
+                .to(labExchange())
+                .with(LAB_RESULT_READY_ROUTING_KEY);
+    }
+
+    public static final String RIS_EXCHANGE = "ris.exchange";
+    public static final String RIS_RESULT_READY_ROUTING_KEY = "ris.result.ready";
+    public static final String BILLING_RIS_RESULT_READY_QUEUE = "billing.ris.result.ready.queue";
+
+    @Bean
+    public TopicExchange risExchange() {
+        return new TopicExchange(RIS_EXCHANGE);
+    }
+
+    @Bean
+    public Queue billingRisResultReadyQueue() {
+        return QueueBuilder.durable(BILLING_RIS_RESULT_READY_QUEUE).build();
+    }
+
+    @Bean
+    public Binding bindingRisResultReady() {
+        return BindingBuilder.bind(billingRisResultReadyQueue())
+                .to(risExchange())
+                .with(RIS_RESULT_READY_ROUTING_KEY);
     }
 
     @Bean

@@ -44,6 +44,11 @@ import InvoiceDetail from './pages/accountant/InvoiceDetail'
 import DepositManagement from './pages/accountant/DepositManagement'
 import PatientBilling from './pages/patient/billing/PatientBilling'
 import NotificationsPage from './pages/shared/NotificationsPage'
+import LabTechnicianDashboard from './pages/lab/LabTechnicianDashboard'
+import PatientLabResults from './pages/patient/lab/PatientLabResults'
+import RadiologyTechnicianDashboard from './pages/radiology/RadiologyTechnicianDashboard'
+import RadiologistDashboard from './pages/radiology/RadiologistDashboard'
+import PatientRisResults from './pages/patient/ris/PatientRisResults'
 
 
 
@@ -171,11 +176,51 @@ function App() {
               </ProtectedRoute>
             } 
           />
-          <Route 
+           <Route 
             path="/lab-tech/dashboard" 
             element={
-              <ProtectedRoute allowedRoles={[ROLES.LAB_TECH]}>
-                <AdminLayout><PatientDashboard /></AdminLayout>
+              <ProtectedRoute allowedRoles={[ROLES.LAB_TECH, ROLES.ADMIN]}>
+                <AdminLayout><LabTechnicianDashboard /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/lab/dashboard" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.LAB_TECH, ROLES.ADMIN]}>
+                <AdminLayout><LabTechnicianDashboard /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/patient/lab-results" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.PATIENT]}>
+                <AdminLayout><PatientLabResults /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/radiology/dashboard" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.RADIOLOGY_TECH, ROLES.ADMIN]}>
+                <AdminLayout><RadiologyTechnicianDashboard /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/radiology/read" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.RADIOLOGIST, ROLES.ADMIN]}>
+                <AdminLayout><RadiologistDashboard /></AdminLayout>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/patient/ris-results" 
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.PATIENT]}>
+                <AdminLayout><PatientRisResults /></AdminLayout>
               </ProtectedRoute>
             } 
           />

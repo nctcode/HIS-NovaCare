@@ -9,6 +9,8 @@ import com.hospital.billingservice.dto.*;
 import com.hospital.billingservice.event.InvoiceCreatedEvent;
 import com.hospital.billingservice.event.PaymentReceivedEvent;
 import com.hospital.billingservice.event.PrescriptionDispensedEvent;
+import com.hospital.billingservice.event.LabResultReadyEvent;
+import com.hospital.billingservice.event.ImagingResultReadyEvent;
 import com.hospital.billingservice.exception.InvoiceAlreadyPaidException;
 import com.hospital.billingservice.exception.InvoiceNotFoundException;
 import com.hospital.billingservice.exception.InvalidInvoiceStatusException;
@@ -196,6 +198,103 @@ public class InvoiceService {
         invoice = invoiceRepository.save(invoice);
 
         log.info("Prescription RX {} added to invoice {}", prescription.getPrescriptionNo(), invoice.getInvoiceNo());
+        return mapToResponse(invoice);
+    }
+
+    @Transactional
+    public InvoiceResponse addLabChargeToInvoice(LabResultReadyEvent event) {
+        log.info("Adding LIS test charge to invoice for encounter: {}, test: {}", event.getEncounterId(), event.getTestCode());
+        Long encounterId = event.getEncounterId();
+        Invoice invoice;
+
+        if (encounterId != null) {
+            Optional<Invoice> existingInvoice = invoiceRepository.findByEncounterId(encounterId);
+            if (existingInvoice.isPresent()) {
+                invoice = existingInvoice.get();
+            } else {
+                invoice = createInvoiceDraft(event.getPatientId(), encounterId);
+            }
+        } else {
+            invoice = createInvoiceDraft(event.getPatientId(), null);
+        }
+
+        List<InvoiceItem> existingItems = invoiceItemRepository.findByReferenceIdAndReferenceType(event.getLabOrderId(), "LAB");
+        if (existingItems.isEmpty()) {
+            InvoiceItem invoiceItem = InvoiceItem.builder()
+                    .invoice(invoice)
+                    .serviceCode(event.getTestCode())
+                    .serviceName(event.getTestName())
+                    .quantity(1)
+                    .unitPrice(event.getPrice() != null ? event.getPrice() : BigDecimal.ZERO)
+                    .amount(event.getPrice() != null ? event.getPrice() : BigDecimal.ZERO)
+                    .referenceId(event.getLabOrderId())
+                    .referenceType("LAB")
+                    .build();
+
+            invoiceItemRepository.save(invoiceItem);
+            
+            if (invoice.getItems() == null) {
+                invoice.setItems(new ArrayList<>());
+            }
+            invoice.getItems().add(invoiceItem);
+            
+            recalculateTotals(invoice);
+            invoice = invoiceRepository.save(invoice);
+            log.info("Lab order {} charge added to invoice {}", event.getOrderCode(), invoice.getInvoiceNo());
+        }
+
+        return mapToResponse(invoice);
+    }
+
+    @Transactional
+    public InvoiceResponse addImagingChargeToInvoice(ImagingResultReadyEvent event) {
+        log.info("Adding RIS imaging charge to invoice for encounter: {}, modality: {}", event.getEncounterId(), event.getModalityCode());
+        Long encounterId = event.getEncounterId();
+        Invoice invoice;
+
+        if (encounterId != null) {
+            Optional<Invoice> existingInvoice = invoiceRepository.findByEncounterId(encounterId);
+            if (existingInvoice.isPresent()) {
+                invoice = existingInvoice.get();
+            } else {
+                invoice = createInvoiceDraft(event.getPatientId(), encounterId);
+            }
+        } else {
+            invoice = createInvoiceDraft(event.getPatientId(), null);
+        }
+
+        List<InvoiceItem> existingItems = invoiceItemRepository.findByReferenceIdAndReferenceType(event.getImagingOrderId(), "RIS");
+        if (existingItems.isEmpty()) {
+            BigDecimal basePrice = event.getPrice() != null ? event.getPrice() : BigDecimal.ZERO;
+            BigDecimal contrastPrice = event.getContrastPrice() != null ? event.getContrastPrice() : BigDecimal.ZERO;
+            BigDecimal finalPrice = basePrice;
+            if (Boolean.TRUE.equals(event.getRequiresContrast())) {
+                finalPrice = finalPrice.add(contrastPrice);
+            }
+
+            InvoiceItem invoiceItem = InvoiceItem.builder()
+                    .invoice(invoice)
+                    .serviceCode(event.getModalityCode())
+                    .serviceName(event.getModalityName())
+                    .quantity(1)
+                    .unitPrice(finalPrice)
+                    .amount(finalPrice)
+                    .referenceId(event.getImagingOrderId())
+                    .referenceType("RIS")
+                    .build();
+
+            invoiceItemRepository.save(invoiceItem);
+
+            if (invoice.getItems() == null) {
+                invoice.setItems(new ArrayList<>());
+            }
+            invoice.getItems().add(invoiceItem);
+
+            recalculateTotals(invoice);
+            invoice = invoiceRepository.save(invoice);
+            log.info("Imaging order {} charge added to invoice {}", event.getOrderCode(), invoice.getInvoiceNo());
+        }
+
         return mapToResponse(invoice);
     }
 

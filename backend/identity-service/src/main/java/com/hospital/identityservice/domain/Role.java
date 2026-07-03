@@ -8,5 +8,7 @@ public enum Role {
     RECEPTIONIST,
     PHARMACIST,
     ACCOUNTANT,
-    LAB_TECH
+    LAB_TECH,
+    RADIOLOGY_TECH,
+    RADIOLOGIST
 }

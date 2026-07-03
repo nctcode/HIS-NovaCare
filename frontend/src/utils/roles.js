@@ -14,6 +14,8 @@ export const ROLES = {
   PHARMACIST:     'PHARMACIST',
   ACCOUNTANT:     'ACCOUNTANT',
   LAB_TECH:       'LAB_TECH',
+  RADIOLOGY_TECH: 'RADIOLOGY_TECH',
+  RADIOLOGIST:    'RADIOLOGIST',
   PATIENT:        'PATIENT',
 };
 
@@ -28,6 +30,8 @@ export const ROLE_COLORS = {
   [ROLES.PHARMACIST]:   'purple',
   [ROLES.ACCOUNTANT]:   'orange',
   [ROLES.LAB_TECH]:     'lime',
+  [ROLES.RADIOLOGY_TECH]: 'purple',
+  [ROLES.RADIOLOGIST]:  'gold',
   [ROLES.PATIENT]:      'green',
 };
 
@@ -42,6 +46,8 @@ export const ROLE_LABELS = {
   [ROLES.PHARMACIST]:   'Dược sĩ',
   [ROLES.ACCOUNTANT]:   'Kế toán',
   [ROLES.LAB_TECH]:     'Kỹ thuật viên XN',
+  [ROLES.RADIOLOGY_TECH]: 'Kỹ thuật viên CĐHA',
+  [ROLES.RADIOLOGIST]:  'Bác sĩ CĐHA',
   [ROLES.PATIENT]:      'Bệnh nhân',
 };
 
@@ -56,6 +62,8 @@ export const ROLE_DASHBOARD_PATHS = {
   [ROLES.PHARMACIST]:   '/pharmacist/dashboard',
   [ROLES.ACCOUNTANT]:   '/accountant/dashboard',
   [ROLES.LAB_TECH]:     '/lab-tech/dashboard',
+  [ROLES.RADIOLOGY_TECH]: '/radiology/dashboard',
+  [ROLES.RADIOLOGIST]:  '/radiology/read',
   [ROLES.PATIENT]:      '/patient/dashboard',
 };
 
@@ -104,7 +112,7 @@ export const hasAllRoles = (user, roles) => {
 export const getPrimaryRole = (user) => {
   if (!user?.roles?.length) return null;
   // Ưu tiên role cao nhất
-  const priority = [ROLES.ADMIN, ROLES.DOCTOR, ROLES.NURSE, ROLES.PHARMACIST, ROLES.ACCOUNTANT, ROLES.LAB_TECH, ROLES.RECEPTIONIST, ROLES.PATIENT];
+  const priority = [ROLES.ADMIN, ROLES.DOCTOR, ROLES.NURSE, ROLES.PHARMACIST, ROLES.ACCOUNTANT, ROLES.LAB_TECH, ROLES.RADIOLOGY_TECH, ROLES.RADIOLOGIST, ROLES.RECEPTIONIST, ROLES.PATIENT];
   return priority.find(r => user.roles.includes(r)) || user.roles[0];
 };
 

@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Calendar, Settings, Activity, 
   Building2, DoorOpen, Stethoscope, FileSpreadsheet, HeartPulse,
-  Pill, Package, CreditCard, DollarSign, Bell
+  Pill, Package, CreditCard, DollarSign, Bell, FlaskConical, Image
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROLES, getDashboardPath } from '../../utils/roles';
@@ -17,7 +17,7 @@ const Sidebar = () => {
       name: 'Tổng quan', 
       icon: <LayoutDashboard size={20} />, 
       path: getDashboardPath(user), 
-      roles: [ROLES.ADMIN, ROLES.DOCTOR, ROLES.PATIENT, ROLES.NURSE, ROLES.RECEPTIONIST, ROLES.PHARMACIST, ROLES.ACCOUNTANT, ROLES.LAB_TECH] 
+      roles: [ROLES.ADMIN, ROLES.DOCTOR, ROLES.PATIENT, ROLES.NURSE, ROLES.RECEPTIONIST, ROLES.PHARMACIST, ROLES.ACCOUNTANT, ROLES.LAB_TECH, ROLES.RADIOLOGY_TECH, ROLES.RADIOLOGIST] 
     },
     { 
       name: 'Bệnh nhân', 
@@ -113,6 +113,36 @@ const Sidebar = () => {
       name: 'Hóa đơn của tôi', 
       icon: <FileSpreadsheet size={20} />, 
       path: '/patient/billing', 
+      roles: [ROLES.PATIENT] 
+    },
+    { 
+      name: 'Xét nghiệm (LIS)', 
+      icon: <FlaskConical size={20} />, 
+      path: '/lab/dashboard', 
+      roles: [ROLES.LAB_TECH, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Kết quả xét nghiệm', 
+      icon: <FlaskConical size={20} />, 
+      path: '/patient/lab-results', 
+      roles: [ROLES.PATIENT] 
+    },
+    { 
+      name: 'Hình ảnh (RIS)', 
+      icon: <Image size={20} />, 
+      path: '/radiology/dashboard', 
+      roles: [ROLES.RADIOLOGY_TECH, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Đọc kết quả CĐHA', 
+      icon: <Image size={20} />, 
+      path: '/radiology/read', 
+      roles: [ROLES.RADIOLOGIST, ROLES.ADMIN] 
+    },
+    { 
+      name: 'Kết quả CĐHA', 
+      icon: <Image size={20} />, 
+      path: '/patient/ris-results', 
       roles: [ROLES.PATIENT] 
     },
     { 

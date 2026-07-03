@@ -9,3 +9,5 @@ CREATE DATABASE his_prescription_db;
 CREATE DATABASE his_pharmacy_db;
 CREATE DATABASE his_billing_db;
 CREATE DATABASE his_notification_db;
+CREATE DATABASE his_lab_db;
+CREATE DATABASE his_ris_db;

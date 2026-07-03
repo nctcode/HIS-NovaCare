@@ -97,6 +97,25 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(paymentReceivedQueue).to(billingExchange).with(PAYMENT_RECEIVED_KEY);
     }
 
+    public static final String RIS_EXCHANGE = "ris.exchange";
+    public static final String RIS_RESULT_READY_KEY = "ris.result.ready";
+    public static final String IMAGING_RESULT_READY_QUEUE = "notification.imaging.result.ready";
+
+    @Bean
+    public TopicExchange risExchange() {
+        return new TopicExchange(RIS_EXCHANGE);
+    }
+
+    @Bean
+    public Queue imagingResultReadyQueue() {
+        return QueueBuilder.durable(IMAGING_RESULT_READY_QUEUE).build();
+    }
+
+    @Bean
+    public Binding bindingImagingResultReady(Queue imagingResultReadyQueue, TopicExchange risExchange) {
+        return BindingBuilder.bind(imagingResultReadyQueue).to(risExchange).with(RIS_RESULT_READY_KEY);
+    }
+
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();

@@ -170,6 +170,7 @@ public class NotificationService {
         if (code.contains("INVOICE_CREATED")) return NotificationType.INVOICE_CREATED;
         if (code.contains("PAYMENT_RECEIVED")) return NotificationType.PAYMENT_RECEIVED;
         if (code.contains("LAB_RESULT")) return NotificationType.LAB_RESULT_READY;
+        if (code.contains("IMAGING_RESULT")) return NotificationType.IMAGING_RESULT_READY;
         return NotificationType.SYSTEM_ALERT;
     }
 

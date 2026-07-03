@@ -57,8 +57,10 @@ public class DatabaseSeeder implements CommandLineRunner {
         seedStaff("nurse", "nurse@novacare.vn", "123456", Role.NURSE, "ĐD. Trần Thị Hương", "CC-2020-998", "Ngoại khoa", "P102", "0999888776", LocalDate.of(1985, 1, 1));
         seedStaff("reception", "reception@novacare.vn", "123456", Role.RECEPTIONIST, "Lễ tân Lê Văn Bình", "CC-2020-997", "Lễ tân", "Sảnh T1", "0999888775", LocalDate.of(1990, 1, 1));
         seedStaff("pharmacist", "pharmacist@novacare.vn", "123456", Role.PHARMACIST, "DS. Phạm Thị Lan", "CC-2020-996", "Nhà thuốc", "Kho Dược", "0999888774", LocalDate.of(1987, 1, 1));
-        seedStaff("accountant", "accountant@novacare.vn", "123456", Role.ACCOUNTANT, "KT. Hoàng Văn Tài", "CC-2020-995", "Kế toán", "Phòng Tài chính", "0999888773", LocalDate.of(1989, 1, 1));
+        seedStaff("accountant", "accountant@novacare.vn", "123456", Role.ACCOUNTANT, "KT. Hoàng Văn Tài", "CC-2020-995", "Kế toán", "Phòng Tài chính", "0999888773", LocalDate.of(1989, 1, 15));
         seedStaff("labtech", "labtech@novacare.vn", "123456", Role.LAB_TECH, "KTV. Ngô Thị Mỹ", "CC-2020-994", "Xét nghiệm", "Phòng Lab", "0999888772", LocalDate.of(1992, 1, 1));
+        seedStaff("radiologytech", "radiologytech@novacare.vn", "123456", Role.RADIOLOGY_TECH, "KTV CĐHA. Lê Quang", "CC-2020-993", "Chẩn đoán hình ảnh", "Phòng X-Quang", "0999888771", LocalDate.of(1991, 5, 20));
+        seedStaff("radiologist", "radiologist@novacare.vn", "123456", Role.RADIOLOGIST, "BS CĐHA. Trần Tuyết", "CC-2020-992", "Chẩn đoán hình ảnh", "Phòng Đọc Phim", "0999888770", LocalDate.of(1984, 10, 10));
 
         // Seed Patient account
         Optional<UserAccount> patientOpt = userAccountRepository.findByUsername("patient");

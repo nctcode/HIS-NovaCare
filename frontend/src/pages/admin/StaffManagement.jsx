@@ -123,6 +123,11 @@ const StaffManagement = () => {
                   <Option value="DOCTOR">DOCTOR (Bác sĩ chuyên khoa)</Option>
                   <Option value="NURSE">NURSE (Điều dưỡng / Y tá)</Option>
                   <Option value="RECEPTIONIST">RECEPTIONIST (Lễ tân / Quầy tiếp đón)</Option>
+                  <Option value="PHARMACIST">PHARMACIST (Dược sĩ / Quầy thuốc)</Option>
+                  <Option value="ACCOUNTANT">ACCOUNTANT (Kế toán viện phí)</Option>
+                  <Option value="LAB_TECH">LAB_TECH (Kỹ thuật viên Xét nghiệm)</Option>
+                  <Option value="RADIOLOGY_TECH">RADIOLOGY_TECH (Kỹ thuật viên CĐHA)</Option>
+                  <Option value="RADIOLOGIST">RADIOLOGIST (Bác sĩ Chẩn đoán hình ảnh)</Option>
                   <Option value="ADMIN">ADMIN (Quản trị viên hệ thống)</Option>
                 </Select>
               </Form.Item>
@@ -176,6 +181,8 @@ const StaffManagement = () => {
                   <Option value="Tai Mũi Họng">Khoa Tai Mũi Họng</Option>
                   <Option value="Răng Hàm Mặt">Khoa Răng Hàm Mặt</Option>
                   <Option value="Dược">Khoa Dược</Option>
+                  <Option value="Xét nghiệm">Khoa Xét nghiệm</Option>
+                  <Option value="Chẩn đoán hình ảnh">Khoa Chẩn đoán hình ảnh</Option>
                   <Option value="Tiếp đón & CSKH">Bộ phận Tiếp đón & CSKH</Option>
                 </Select>
               </Form.Item>

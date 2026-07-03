@@ -16,21 +16,33 @@ graph TD
     
     subgraph Core Orchestration
         GW -->|Route & CORS| ID_S[identity-service: 8081]
-        GW -->|Route & Service Discovery| PT_S[patient-service: 8082]
+        GW -->|Route| PT_S[patient-service: 8082]
         GW -->|Route| AI_S[ai-service: 8000]
+        GW -->|Route| BL_S[billing-service: 8090]
+        GW -->|Route| NF_S[notification-service: 8091]
+        GW -->|Route| LB_S[lab-service: 8092]
         
         EUR[discovery-server: 8761] <-->|Register & Discover| GW
         EUR <-->|Register & Discover| ID_S
         EUR <-->|Register & Discover| PT_S
         EUR <-->|Register & Discover| AI_S
+        EUR <-->|Register & Discover| BL_S
+        EUR <-->|Register & Discover| NF_S
+        EUR <-->|Register & Discover| LB_S
     end
 
     subgraph Data & Messaging Layer
         ID_S -->|JDBC| DB[(PostgreSQL: 5432)]
         PT_S -->|JDBC| DB
+        BL_S -->|JDBC| DB
+        NF_S -->|JDBC| DB
+        LB_S -->|JDBC| DB
         
         ID_S -->|Publish UserRegisteredEvent| RMQ{RabbitMQ Broker: 5672}
+        LB_S -->|Publish LabResultReadyEvent| RMQ
         RMQ -->|Consume Event| PT_S
+        RMQ -->|Consume Event| BL_S
+        RMQ -->|Consume Event| NF_S
         
         ID_S <-->|Session Cache & Token Blacklist| RED[(Redis Cache: 6379)]
         PT_S <-->|Metadata & Query Cache| RED
@@ -44,7 +56,7 @@ graph TD
     classDef database fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px;
     classDef broker fill:#fff3e0,stroke:#e65100,stroke-width:2px;
     
-    class GW,ID_S,PT_S,AI_S,EUR service;
+    class GW,ID_S,PT_S,AI_S,BL_S,NF_S,LB_S,EUR service;
     class DB,RED database;
     class RMQ broker;
 ```
@@ -148,6 +160,10 @@ Tất cả các dịch vụ được triển khai thông qua Docker Compose tạ
     *   `/api/v1/emr/**` → `EMR-SERVICE`
     *   `/api/v1/prescriptions/**` → `PRESCRIPTION-SERVICE`
     *   `/api/v1/pharmacy/**` → `PHARMACY-SERVICE`
+    *   `/api/v1/billing/**` → `BILLING-SERVICE`
+    *   `/api/v1/notifications/**` → `NOTIFICATION-SERVICE`
+    *   `/api/v1/lab/**` → `LAB-SERVICE`
+    *   `/api/v1/ris/**` → `RIS-SERVICE`
 *   **rabbitmq** (`port 5672`, admin dashboard `15672`): Message Broker trung chuyển sự kiện bất đồng bộ.
 *   **redis** (`port 6379`): Caching hệ thống.
 *   **ai-service** (`port 8000`): Dịch vụ hỗ trợ y tế tích hợp AI.
@@ -160,6 +176,10 @@ Tất cả các dịch vụ được triển khai thông qua Docker Compose tạ
 *   **emr-service** (`port 8087`): Dịch vụ hồ sơ bệnh án điện tử (Encounter, VitalSigns, Diagnosis, ClinicalNotes).
 *   **prescription-service** (`port 8088`): Dịch vụ kê đơn thuốc điện tử.
 *   **pharmacy-service** (`port 8089`): Dịch vụ dược – quản lý kho thuốc, nhập kho FEFO, cấp phát đơn thuốc.
+*   **billing-service** (`port 8090`): Dịch vụ viện phí thanh toán, quản lý tạm ứng, khấu trừ tự động.
+*   **notification-service** (`port 8091`): Dịch vụ thông báo đa kênh (Email, SMS, In-App) với cơ chế mẫu động.
+*   **lab-service** (`port 8092`): Dịch vụ xét nghiệm cận lâm sàng (LIS) – quản lý chỉ định, lấy mẫu, chạy kết quả, cảnh báo chỉ số bất thường.
+*   **ris-service** (`port 8093`): Dịch vụ chẩn đoán hình ảnh (RIS) – lên lịch chụp, quản lý máy/phòng kỹ thuật, lưu trữ metadata DICOM PACS, kết luận chẩn đoán hình ảnh.
 
 ---
 
@@ -176,7 +196,7 @@ Dịch vụ này quản lý tài khoản người dùng (`UserAccount`), hồ s�
         *   `email` (String - unique): Địa chỉ email.
         *   `password` (String): Mật khẩu đã được mã hóa bằng BCrypt.
         *   `enabled` (boolean): Trạng thái kích hoạt tài khoản.
-        *   `roles` (Set<Role>): Tập hợp vai trò (Lưu trong bảng phụ `user_roles`). Các vai trò được định nghĩa trong [Role.java](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/identity-service/src/main/java/com/hospital/identityservice/domain/Role.java) gồm: `ADMIN`, `DOCTOR`, `PATIENT`, `NURSE`, `RECEPTIONIST`, `PHARMACIST`, `LAB_TECH`.
+        *   `roles` (Set<Role>): Tập hợp vai trò (Lưu trong bảng phụ `user_roles`). Các vai trò được định nghĩa trong [Role.java](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/identity-service/src/main/java/com/hospital/identityservice/domain/Role.java) gồm: `ADMIN`, `DOCTOR`, `PATIENT`, `NURSE`, `RECEPTIONIST`, `PHARMACIST`, `LAB_TECH`, `RADIOLOGY_TECH`, `RADIOLOGIST`.
         *   `profileId` (Long): Khóa ngoại tham chiếu sang `StaffProfile` (đối với nhân viên y tế) hoặc hồ sơ bệnh nhân (đối với bệnh nhân).
 2.  **StaffProfile** (`staff_profiles`): Lưu trữ thông tin chuyên môn hành chính của bác sĩ/điều dưỡng/nhân viên y tế.
     *   Đường dẫn file: [StaffProfile.java](file:///d:/HTTT18B/KLTN/NovaCare_v2/backend/identity-service/src/main/java/com/hospital/identityservice/domain/StaffProfile.java)
@@ -386,6 +406,63 @@ Khi một bệnh nhân tự đăng ký tài khoản trực tuyến (online) thô
 
 ---
 
+### 14. Dịch Vụ Thanh Toán & Viện Phí (Billing Service — Phase 4B)
+
+*   **Port**: 8090 | **Database**: `his_billing_db`
+*   **Entities**:
+    *   `Invoice` (hóa đơn viện phí: mã INV-YYYY-XXXXX, trạng thái PENDING / PAID / CANCELLED / OVERDUE)
+    *   `InvoiceItem` (dòng chi phí: dịch vụ khám, thuốc, xét nghiệm, loại reference)
+    *   `Payment` (giao dịch thanh toán: phương thức CASH / TRANSFER / CARD, số tiền, ngày trả)
+    *   `PatientDeposit` (khoản tạm ứng: nộp thêm, khấu trừ, hoàn trả)
+*   **API chính**:
+    *   `POST /api/v1/billing/invoices/encounter/{id}` – Tạo hóa đơn cho đợt khám EMR
+    *   `POST /api/v1/billing/payments` – Thanh toán viện phí hóa đơn
+    *   `POST /api/v1/billing/deposits` – Nộp tiền tạm ứng của bệnh nhân
+    *   `GET /api/v1/billing/invoices/patient/{patientId}` – Tra cứu danh sách hóa đơn cá nhân
+*   **RabbitMQ**: Lắng nghe `EncounterCompletedEvent` (tạo hóa đơn khám lâm sàng), `PrescriptionDispensedEvent` (thêm chi phí thuốc vào hóa đơn), và `LabResultReadyEvent` (thêm chi phí xét nghiệm).
+*   **Cron Job**: Hàng đêm quét và cập nhật trạng thái `OVERDUE` cho các hóa đơn quá hạn nợ 30 ngày.
+
+---
+
+### 15. Dịch Vụ Thông Báo Tập Trung (Notification Service — Phase 4C)
+
+*   **Port**: 8091 | **Database**: `his_notification_db`
+*   **Entities**:
+    *   `Notification` (thông điệp chi tiết: người nhận, kênh EMAIL / SMS / IN_APP, tiêu đề, nội dung, trạng thái)
+    *   `NotificationTemplate` (mẫu thông báo động hỗ trợ placeholder)
+*   **API chính**:
+    *   `GET /api/v1/notifications` – Hộp thư thông báo cá nhân (phân trang, đánh dấu đã đọc)
+    *   `GET /api/v1/notifications/unread-count` – Số thông báo chưa đọc
+    *   `POST /api/v1/notifications/admin/send` – ADMIN gửi thông báo trực tiếp
+*   **RabbitMQ**: Tiêu thụ các sự kiện:
+    *   `AppointmentCreatedEvent` → Gửi Email xác nhận lịch hẹn thành công.
+    *   `PrescriptionDispensedEvent` → Gửi thông báo In-App đơn thuốc đã cấp phát.
+    *   `InvoiceCreatedEvent` / `PaymentReceivedEvent` → Gửi SMS/Email hóa đơn viện phí.
+*   **Cron Job**: Quét và gửi lại tự động các thông báo gửi lỗi (`FAILED`) tối đa 3 lần.
+
+---
+
+### 16. Dịch Vụ Xét Nghiệm Lâm Sàng (Laboratory Service - LIS — Phase 5A)
+
+*   **Port**: 8092 | **Database**: `his_lab_db`
+*   **Entities**:
+    *   `LabTestCatalog` (danh mục xét nghiệm: đơn vị, khoảng tham chiếu, đơn giá)
+    *   `LabOrder` (yêu cầu chỉ định: mã LAB-YYYY-XXXXX, ưu tiên, trạng thái)
+    *   `LabSample` (mẫu bệnh phẩm: mã vạch SMP-XXXXXX, dụng cụ chứa, vị trí lưu trữ)
+    *   `LabResult` (chỉ số đo được, kết luận chuyên môn, duyệt kết quả)
+*   **API chính**:
+    *   `POST /api/v1/lab/orders` – Bác sĩ ra chỉ định xét nghiệm lâm sàng
+    *   `PUT /api/v1/lab/orders/{id}/collect` – Lấy mẫu bệnh phẩm
+    *   `POST /api/v1/lab/orders/{id}/results` – Nhập kết quả đo đạc & duyệt kết quả
+    *   `GET /api/v1/lab/orders/encounter/{encounterId}` – Xem các xét nghiệm của đợt khám
+*   **Quy trình nghiệp vụ**:
+    *   Trạng thái chuyển dịch: `ORDERED` (Chỉ định) → `COLLECTED` (Lấy mẫu) → `IN_PROGRESS` (Đang chạy máy) → `COMPLETED` (Đã duyệt kết quả).
+    *   **Khoảng quy chiếu**: Tự động parse và so khớp kết quả đo đạc để đánh dấu nhãn `HIGH` (vượt giới hạn trên), `LOW` (dưới giới hạn dưới) hoặc `CRITICAL` (mức báo động đỏ y khoa).
+    *   **RabbitMQ**: Phát `LabResultReadyEvent` sang `billing-service` để tự động cộng phí viện phí xét nghiệm.
+*   **Unit Tests**: 10 tests – 0 failures (BUILD SUCCESS)
+
+---
+
 ### 6. Ứng Dụng Giao Diện Người Dùng (Frontend React & Ant Design)
 
 Giao diện người dùng được thiết kế theo phong cách **Glassmorphism**, sử dụng thư viện UI Components **Ant Design**.
@@ -496,20 +573,37 @@ Truy cập ứng dụng tại `http://localhost:5173/login`.
     *   RabbitMQ: Lắng nghe `PrescriptionCreatedEvent`, phát `PrescriptionDispensedEvent` → `billing.exchange`.
 *   Frontend: Pharmacist (Dashboard cấp phát FEFO, Quản lý tồn kho, Nhập kho).
 
-#### 🔜 BƯỚC TIẾP THEO — Phase 4B: Billing Service
-
+#### ✅ ĐÃ HOÀN THÀNH — Phase 4B: Billing Service
 *   **Mục tiêu**: Tính tiền tự động khi hoàn thành lượt khám và cấp phát thuốc.
-*   **Phần việc Backend** (`billing-service`, port 8090, database `his_billing_db`):
-    *   Lắng nghe `PrescriptionDispensedEvent` từ RabbitMQ để tạo invoice.
-    *   Lắng nghe `EncounterCompletedEvent` để cộng phí dịch vụ khám.
-    *   Entity: `Invoice`, `InvoiceItem`, `Payment`.
-    *   API: `GET /api/v1/billing/invoices/patient/{patientId}`, `POST /api/v1/billing/pay`, `GET /api/v1/billing/invoices/{id}`.
-*   **Phần việc Frontend**:
-    *   Trang Accountant Dashboard: Danh sách hóa đơn, xác nhận thanh toán.
-    *   Trang Patient: Xem hóa đơn và lịch sử thanh toán.
+*   **Backend** (`billing-service`, port 8090, database `his_billing_db`):
+    *   Lắng nghe `PrescriptionDispensedEvent` và `LabResultReadyEvent` để cộng dồn chi phí.
+    *   Lắng nghe `EncounterCompletedEvent` để tạo hóa đơn khám lâm sàng.
+    *   Hỗ trợ quản lý tiền tạm ứng (`PatientDeposit`) và thanh toán (`Payment`).
+*   **Frontend**: Accountant Dashboard (Duyệt thu viện phí, quản lý tiền tạm ứng) và Patient Billing (Xem hóa đơn cá nhân).
 
-#### 🔜 BƯỚC SAU — Phase 4C: Notification Service
-
+#### ✅ ĐÃ HOÀN THÀNH — Phase 4C: Notification Service
 *   **Mục tiêu**: Gửi email/SMS thông báo xác nhận lịch hẹn, nhắc lịch khám cho bệnh nhân.
-*   Lắng nghe các sự kiện: `AppointmentCreatedEvent`, `AppointmentReminderEvent`, `PrescriptionDispensedEvent`.
-*   Tích hợp email (JavaMailSender/SendGrid) hoặc SMS gateway.
+*   **Backend** (`notification-service`, port 8091, database `his_notification_db`):
+    *   Tiêu thụ các sự kiện đặt lịch hẹn, viện phí, cấp đơn thuốc.
+    *   Mẫu thông báo động, cơ chế gửi lại tự động khi gặp lỗi.
+*   **Frontend**: NotificationsPage (Hộp thư cá nhân, quản lý mẫu gửi ADMIN) và Header Notification dropdown bell.
+
+#### ✅ ĐÃ HOÀN THÀNH — Phase 5A: Laboratory Information System (LIS)
+*   **Mục tiêu**: Quản lý chỉ định, thu mẫu bệnh phẩm, phân tích đo đạc và duyệt trả kết quả xét nghiệm lâm sàng.
+*   **Backend** (`lab-service`, port 8092, database `his_lab_db`):
+    *   Tự động phát hiện bất thường và cảnh báo chỉ số nguy kịch (`CRITICAL`).
+    *   Liên kết viện phí tức thời thông qua sự kiện `LabResultReadyEvent`.
+*   **Frontend**:
+    *   Doctor: Chỉ định cận lâm sàng ngay trong EMR, xem kết quả có cảnh báo màu.
+    *   Lab Technician Dashboard: Quản lý vòng đời mẫu bệnh phẩm và nhập kết quả đo.
+    *   Patient: Trang tra cứu kết quả cá nhân đính kèm file phiếu kết quả chi tiết.
+
+#### 🔜 BƯỚC TIẾP THEO — Phase 5B: Radiology Information System (RIS/PACS)
+*   **Mục tiêu**: Quản lý chỉ định và trả kết quả chẩn đoán hình ảnh (Siêu âm, X-quang, MRI).
+*   **Phần việc Backend**:
+    *   Tích hợp PACS server mô phỏng lưu trữ ảnh chuẩn DICOM.
+    *   API trả về kết luận, mô tả hình ảnh và link DICOM Viewer.
+*   **Phần việc Frontend**:
+    *   Giao diện Kỹ thuật viên chụp chiếu (RIS Dashboard).
+    *   Giao diện Bác sĩ chẩn đoán hình ảnh viết kết luận.
+    *   Tích hợp trình xem DICOM Web trực quan.

@@ -8,7 +8,7 @@ import {
 import {
   HeartOutlined, FileTextOutlined, MedicineBoxOutlined, 
   CheckCircleOutlined, SaveOutlined, HistoryOutlined, 
-  ArrowLeftOutlined, PlusOutlined, DeleteOutlined
+  ArrowLeftOutlined, PlusOutlined, DeleteOutlined, ExperimentOutlined, FileImageOutlined
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useAuth } from '../../../context/AuthContext';
@@ -17,6 +17,8 @@ import { prescriptionApi } from '../../../api/prescriptionApi';
 import api from '../../../services/api'; // Central api service
 import { icd10Api, medicineApi } from '../../../services/masterApi';
 import { queueApi } from '../../../services/queueApi';
+import { labApi } from '../../../api/labApi';
+import { risApi } from '../../../api/risApi';
 import './DoctorExamination.css';
 
 const { Title, Text } = Typography;
@@ -65,6 +67,20 @@ const DoctorExamination = () => {
   const [prescriptionLoading, setPrescriptionLoading] = useState(false);
   const [medicineSearchList, setMedicineSearchList] = useState([]);
   const [medicineSearching, setMedicineSearching] = useState(false);
+
+  // Lab Order states
+  const [labOrders, setLabOrders] = useState([]);
+  const [labOrdersLoading, setLabOrdersLoading] = useState(false);
+  const [labCatalogList, setLabCatalogList] = useState([]);
+  const [catalogSearching, setCatalogSearching] = useState(false);
+  const [orderingLab, setOrderingLab] = useState(false);
+
+  // RIS Order states
+  const [risOrders, setRisOrders] = useState([]);
+  const [risOrdersLoading, setRisOrdersLoading] = useState(false);
+  const [risModalities, setRisModalities] = useState([]);
+  const [orderingRis, setOrderingRis] = useState(false);
+  const [risForm] = Form.useForm();
 
   // Auto calculate BMI when height or weight changes
   const height = Form.useWatch('heightCm', form);
@@ -156,15 +172,59 @@ const DoctorExamination = () => {
     }
   }, []);
 
+  // Fetch lab orders list
+  const fetchLabOrders = useCallback(async (eId) => {
+    if (!eId) return;
+    setLabOrdersLoading(true);
+    try {
+      const data = await labApi.getLabOrdersByEncounter(eId);
+      setLabOrders(data || []);
+    } catch (err) {
+      console.error('Failed to fetch lab orders', err);
+    } finally {
+      setLabOrdersLoading(false);
+    }
+  }, []);
+
+  // Fetch RIS orders list
+  const fetchRisOrders = useCallback(async (eId) => {
+    if (!eId) return;
+    setRisOrdersLoading(true);
+    try {
+      const data = await risApi.getOrdersByEncounter(eId);
+      setRisOrders(data || []);
+    } catch (err) {
+      console.error('Failed to fetch ris orders', err);
+    } finally {
+      setRisOrdersLoading(false);
+    }
+  }, []);
+
+  // Fetch RIS modalities
+  const fetchRisModalities = useCallback(async () => {
+    try {
+      const data = await risApi.getModalities();
+      setRisModalities(data || []);
+    } catch (err) {
+      console.error('Failed to fetch ris modalities', err);
+    }
+  }, []);
+
   // Initial load
+  useEffect(() => {
+    fetchRisModalities();
+  }, [fetchRisModalities]);
+
   useEffect(() => {
     if (activeEncounterId) {
       fetchEncounterDetails(activeEncounterId);
       fetchPrescriptions(activeEncounterId);
+      fetchLabOrders(activeEncounterId);
+      fetchRisOrders(activeEncounterId);
     } else if (patientId) {
       fetchPatientDetails(patientId);
     }
-  }, [activeEncounterId, patientId, fetchEncounterDetails, fetchPatientDetails, fetchPrescriptions]);
+  }, [activeEncounterId, patientId, fetchEncounterDetails, fetchPatientDetails, fetchPrescriptions, fetchLabOrders, fetchRisOrders]);
 
   // Fetch patient medical history list
   const handleOpenHistory = async () => {
@@ -319,6 +379,115 @@ const DoctorExamination = () => {
       notification.error({
         message: 'Lỗi hủy đơn thuốc',
         description: err.response?.data?.message || 'Không thể hủy đơn thuốc.'
+      });
+    }
+  };
+
+  // Lab Order management
+  const [labForm] = Form.useForm();
+  
+  const handleLabSearch = async (value) => {
+    if (!value || value.trim().length < 2) {
+      setLabCatalogList([]);
+      return;
+    }
+    setCatalogSearching(true);
+    try {
+      const list = await labApi.getTestCatalog(value);
+      setLabCatalogList(Array.isArray(list) ? list : []);
+    } catch (err) {
+      console.error('Failed to search lab test catalog', err);
+    } finally {
+      setCatalogSearching(false);
+    }
+  };
+
+  const handleCreateLabOrder = async (values) => {
+    if (!activeEncounterId) {
+      notification.warning({
+        message: 'Yêu cầu lưu nháp trước',
+        description: 'Vui lòng nhấn "Lưu nháp" để khởi tạo bệnh án trước khi chỉ định xét nghiệm.'
+      });
+      return;
+    }
+    setOrderingLab(true);
+    try {
+      const payload = {
+        encounterId: activeEncounterId,
+        testCode: values.testCode,
+        priority: values.priority || 'ROUTINE',
+        notes: values.notes || ''
+      };
+      await labApi.createLabOrder(payload);
+      notification.success({ message: 'Chỉ định xét nghiệm thành công' });
+      labForm.resetFields();
+      fetchLabOrders(activeEncounterId);
+    } catch (err) {
+      notification.error({
+        message: 'Lỗi chỉ định xét nghiệm',
+        description: err.response?.data?.message || 'Không thể tạo yêu cầu xét nghiệm.'
+      });
+    } finally {
+      setOrderingLab(false);
+    }
+  };
+
+  const handleCancelLabOrder = async (orderId) => {
+    try {
+      await labApi.cancelLabOrder(orderId);
+      notification.success({ message: 'Đã hủy chỉ định xét nghiệm' });
+      fetchLabOrders(activeEncounterId);
+    } catch (err) {
+      notification.error({
+        message: 'Lỗi hủy chỉ định',
+        description: err.response?.data?.message || 'Không thể hủy chỉ định xét nghiệm.'
+      });
+    }
+  };
+
+  const handleCreateRisOrder = async (values) => {
+    if (!activeEncounterId) {
+      notification.warning({
+        message: 'Yêu cầu lưu nháp trước',
+        description: 'Vui lòng nhấn "Lưu nháp" để khởi tạo bệnh án trước khi chỉ định chụp chiếu CĐHA.'
+      });
+      return;
+    }
+    setOrderingRis(true);
+    try {
+      const payload = {
+        encounterId: activeEncounterId,
+        patientId: encounter ? encounter.patientId : parseInt(patientId),
+        doctorId: user.profileId,
+        modalityCode: values.modalityCode,
+        bodyPart: values.bodyPart,
+        clinicalIndication: values.clinicalIndication,
+        priority: values.priority || 'ROUTINE',
+        notes: values.notes || ''
+      };
+      await risApi.createImagingOrder(payload);
+      notification.success({ message: 'Chỉ định chẩn đoán hình ảnh thành công' });
+      risForm.resetFields();
+      fetchRisOrders(activeEncounterId);
+    } catch (err) {
+      notification.error({
+        message: 'Lỗi chỉ định CĐHA',
+        description: err.response?.data?.message || 'Không thể tạo yêu cầu chỉ định CĐHA.'
+      });
+    } finally {
+      setOrderingRis(false);
+    }
+  };
+
+  const handleCancelRisOrder = async (orderId) => {
+    try {
+      await risApi.cancelOrder(orderId);
+      notification.success({ message: 'Đã hủy chỉ định chẩn đoán hình ảnh' });
+      fetchRisOrders(activeEncounterId);
+    } catch (err) {
+      notification.error({
+        message: 'Lỗi hủy chỉ định',
+        description: err.response?.data?.message || 'Không thể hủy chỉ định CĐHA.'
       });
     }
   };
@@ -864,6 +1033,290 @@ const DoctorExamination = () => {
                   />
                 ) : (
                   <Empty description="Chưa có đơn thuốc nào được kê cho lượt khám này." />
+                )}
+              </TabPane>
+
+              {/* Tab 4: Laboratory Indicators & Orders */}
+              <TabPane tab={<span><ExperimentOutlined />Chỉ định cận lâm sàng (LIS)</span>} key="4">
+                <Card title="Chỉ định xét nghiệm mới" size="small" style={{ marginBottom: 24 }} disabled={isCompleted}>
+                  <Form form={labForm} layout="vertical" onFinish={handleCreateLabOrder} disabled={isCompleted}>
+                    <Row gutter={16}>
+                      <Col span={12}>
+                        <Form.Item 
+                          label="Tìm kiếm dịch vụ xét nghiệm" 
+                          name="testCode" 
+                          rules={[{ required: true, message: 'Vui lòng chọn loại xét nghiệm' }]}
+                        >
+                          <Select
+                            showSearch
+                            placeholder="Nhập tên hoặc mã xét nghiệm (Glucose, CBC...)..."
+                            defaultActiveFirstOption={false}
+                            showArrow={false}
+                            filterOption={false}
+                            onSearch={handleLabSearch}
+                            notFoundContent={catalogSearching ? 'Đang tìm kiếm...' : 'Không tìm thấy'}
+                          >
+                            {labCatalogList.map(item => (
+                              <Select.Option key={item.testCode} value={item.testCode}>
+                                {item.testName} ({item.testCode}) - {item.price?.toLocaleString()}đ
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={12}>
+                        <Form.Item 
+                          label="Độ ưu tiên" 
+                          name="priority"
+                          initialValue="ROUTINE"
+                        >
+                          <Select>
+                            <Select.Option value="ROUTINE">Thường quy (ROUTINE)</Select.Option>
+                            <Select.Option value="URGENT">Khẩn (URGENT)</Select.Option>
+                            <Select.Option value="STAT">Cấp cứu (STAT)</Select.Option>
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                    </Row>
+
+                    <Form.Item label="Ghi chú lâm sàng cho phòng xét nghiệm" name="notes">
+                      <TextArea rows={2} placeholder="Các biểu hiện lâm sàng hoặc lưu ý đặc biệt..." />
+                    </Form.Item>
+
+                    <Form.Item style={{ margin: 0 }}>
+                      <Button type="primary" htmlType="submit" loading={orderingLab} block icon={<PlusOutlined />} disabled={isCompleted}>
+                        Xác nhận chỉ định xét nghiệm
+                      </Button>
+                    </Form.Item>
+                  </Form>
+                </Card>
+
+                {/* Lab Orders List */}
+                <Divider orientation="left">Kết quả xét nghiệm cận lâm sàng đã chỉ định</Divider>
+                {labOrdersLoading ? (
+                  <div style={{ textAlign: 'center', padding: 20 }}>Đang tải danh sách xét nghiệm...</div>
+                ) : labOrders.length > 0 ? (
+                  <List
+                    dataSource={labOrders}
+                    renderItem={order => (
+                      <Card
+                        size="small"
+                        title={
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>Mã chỉ định: <Text strong style={{ color: '#1890ff' }}>{order.orderCode}</Text></span>
+                            <Space>
+                              <Tag color={
+                                order.status === 'ORDERED' ? 'gold' :
+                                order.status === 'COLLECTED' ? 'cyan' :
+                                order.status === 'IN_PROGRESS' ? 'blue' :
+                                order.status === 'COMPLETED' ? 'green' : 'red'
+                              }>
+                                {order.status}
+                              </Tag>
+                              {order.status === 'ORDERED' && !isCompleted && (
+                                <Button 
+                                  danger 
+                                  size="small" 
+                                  icon={<DeleteOutlined />} 
+                                  onClick={() => handleCancelLabOrder(order.id)}
+                                >
+                                  Hủy chỉ định
+                                </Button>
+                              )}
+                            </Space>
+                          </div>
+                        }
+                        style={{ marginBottom: 16 }}
+                      >
+                        <Descriptions size="small" bordered column={2}>
+                          <Descriptions.Item label="Tên xét nghiệm" span={2}>
+                            <Text strong>{order.testName}</Text> <Text type="secondary">({order.testCode})</Text>
+                          </Descriptions.Item>
+                          <Descriptions.Item label="Bệnh phẩm">{order.sampleType || 'Chờ lấy mẫu'}</Descriptions.Item>
+                          <Descriptions.Item label="Độ ưu tiên">
+                            {order.priority === 'STAT' ? <Tag color="red">Cấp cứu</Tag> : order.priority === 'URGENT' ? <Tag color="orange">Khẩn</Tag> : <Tag>Thường quy</Tag>}
+                          </Descriptions.Item>
+                          {order.status === 'COMPLETED' && order.result && (
+                            <>
+                              <Descriptions.Item label="Trị số đo được" span={2}>
+                                <span style={{ 
+                                  fontWeight: 'bold', 
+                                  fontSize: '1.2rem',
+                                  color: order.result.isAbnormal ? '#cf1322' : 'green' 
+                                }}>
+                                  {order.result.resultValue}
+                                </span>{' '}
+                                <Text strong>{order.result.unit}</Text>{' '}
+                                {order.result.isAbnormal && (
+                                  <Tag color={order.result.abnormalFlag === 'CRITICAL' ? 'red' : 'volcano'}>
+                                    {order.result.abnormalFlag}
+                                  </Tag>
+                                )}
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Khoảng tham chiếu">{order.result.referenceRange}</Descriptions.Item>
+                              <Descriptions.Item label="Ngày thực hiện">{dayjs(order.completedAt).format('DD/MM/YYYY HH:mm')}</Descriptions.Item>
+                              {order.result.interpretedText && (
+                                <Descriptions.Item label="Nhận định chuyên môn" span={2}>
+                                  <span style={{ fontStyle: 'italic' }}>{order.result.interpretedText}</span>
+                                </Descriptions.Item>
+                              )}
+                            </>
+                          )}
+                        </Descriptions>
+                      </Card>
+                    )}
+                  />
+                ) : (
+                  <Empty description="Chưa chỉ định cận lâm sàng nào cho đợt khám này." />
+                )}
+              </TabPane>
+
+              {/* Tab 5: Chỉ định chẩn đoán hình ảnh (RIS) */}
+              <TabPane tab={<span><FileImageOutlined />Chỉ định CĐHA (RIS)</span>} key="5">
+                <Card title="Chỉ định chẩn đoán hình ảnh mới" size="small" style={{ marginBottom: 24 }} disabled={isCompleted}>
+                  <Form form={risForm} layout="vertical" onFinish={handleCreateRisOrder} disabled={isCompleted}>
+                    <Row gutter={16}>
+                      <Col span={8}>
+                        <Form.Item 
+                          label="Chọn phương pháp chụp chiếu" 
+                          name="modalityCode" 
+                          rules={[{ required: true, message: 'Vui lòng chọn kỹ thuật chụp chiếu' }]}
+                        >
+                          <Select placeholder="Chọn kỹ thuật chụp (MRI, CT, XRAY...)">
+                            {risModalities.map(m => (
+                              <Select.Option key={m.modalityCode} value={m.modalityCode}>
+                                {m.modalityName} ({m.modalityCode}) - {m.price?.toLocaleString()}đ
+                              </Select.Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item 
+                          label="Bộ phận cần chụp" 
+                          name="bodyPart"
+                          rules={[{ required: true, message: 'Vui lòng nhập vị trí/bộ phận chụp' }]}
+                        >
+                          <Input placeholder="Ví dụ: Sọ não, cột sống thắt lưng, ổ bụng..." />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item 
+                          label="Độ ưu tiên" 
+                          name="priority"
+                          initialValue="ROUTINE"
+                        >
+                          <Select>
+                            <Select.Option value="ROUTINE">Thường quy (ROUTINE)</Select.Option>
+                            <Select.Option value="URGENT">Khẩn (URGENT)</Select.Option>
+                            <Select.Option value="STAT">Cấp cứu (STAT)</Select.Option>
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                    </Row>
+
+                    <Form.Item label="Chỉ định lâm sàng (Lý do chụp)" name="clinicalIndication">
+                      <TextArea rows={2} placeholder="Nêu biểu hiện lâm sàng hoặc chẩn đoán sơ bộ..." />
+                    </Form.Item>
+
+                    <Form.Item label="Ghi chú lâm sàng cho phòng CĐHA" name="notes">
+                      <TextArea rows={2} placeholder="Các lưu ý đặc biệt đối với bệnh nhân..." />
+                    </Form.Item>
+
+                    <Form.Item style={{ margin: 0 }}>
+                      <Button type="primary" htmlType="submit" loading={orderingRis} block icon={<PlusOutlined />} disabled={isCompleted}>
+                        Xác nhận chỉ định chẩn đoán hình ảnh
+                      </Button>
+                    </Form.Item>
+                  </Form>
+                </Card>
+
+                {/* RIS Orders List */}
+                <Divider orientation="left">Kết quả chẩn đoán hình ảnh đã chỉ định</Divider>
+                {risOrdersLoading ? (
+                  <div style={{ textAlign: 'center', padding: 20 }}>Đang tải danh sách chỉ định CĐHA...</div>
+                ) : risOrders.length > 0 ? (
+                  <List
+                    dataSource={risOrders}
+                    renderItem={order => (
+                      <Card
+                        size="small"
+                        title={
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>Mã chỉ định: <Text strong style={{ color: '#722ed1' }}>{order.orderCode}</Text></span>
+                            <Space>
+                              <Tag color={
+                                order.status === 'ORDERED' ? 'gold' :
+                                order.status === 'SCHEDULED' ? 'cyan' :
+                                order.status === 'IN_PROGRESS' ? 'blue' :
+                                order.status === 'COMPLETED' ? 'green' : 'red'
+                              }>
+                                {order.status}
+                              </Tag>
+                              {order.status === 'ORDERED' && !isCompleted && (
+                                <Button 
+                                  danger 
+                                  size="small" 
+                                  icon={<DeleteOutlined />} 
+                                  onClick={() => handleCancelRisOrder(order.id)}
+                                >
+                                  Hủy chỉ định
+                                </Button>
+                              )}
+                            </Space>
+                          </div>
+                        }
+                        style={{ marginBottom: 16 }}
+                      >
+                        <Descriptions size="small" bordered column={2}>
+                          <Descriptions.Item label="Kỹ thuật chụp" span={2}>
+                            <Text strong>{order.modalityName}</Text> <Text type="secondary">({order.modalityCode})</Text>
+                          </Descriptions.Item>
+                          <Descriptions.Item label="Vị trí chụp">{order.bodyPart}</Descriptions.Item>
+                          <Descriptions.Item label="Mức độ ưu tiên">
+                            {order.priority === 'STAT' ? <Tag color="red">Cấp cứu</Tag> : order.priority === 'URGENT' ? <Tag color="orange">Khẩn</Tag> : <Tag>Thường quy</Tag>}
+                          </Descriptions.Item>
+                          
+                          {/* Display DICOM study metadata if exists */}
+                          {order.study && (
+                            <Descriptions.Item label="Thông tin PACS Study" span={2}>
+                              <div><Text type="secondary">ID trạm: </Text><Text strong>{order.study.pacsUid}</Text></div>
+                              <div><Text type="secondary">Study UID: </Text><Text style={{ fontSize: '0.8rem', fontFamily: 'monospace' }}>{order.study.studyUid}</Text></div>
+                              <div><Text type="secondary">Dữ liệu: </Text><Text>{order.study.imageCount} ảnh ({order.study.seriesCount} series)</Text></div>
+                            </Descriptions.Item>
+                          )}
+
+                          {/* Display Radiologist Report if complete */}
+                          {order.status === 'COMPLETED' && order.report && (
+                            <>
+                              <Descriptions.Item label="Bác sĩ đọc kết quả" span={2}>
+                                <Text strong>{order.report.radiologistName}</Text> (Duyệt lúc: {dayjs(order.report.validatedAt).format('DD/MM/YYYY HH:mm')})
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Mô tả hình ảnh (Findings)" span={2}>
+                                <div style={{ whiteSpace: 'pre-wrap', fontStyle: 'italic', backgroundColor: '#fafafa', padding: 8, borderRadius: 4 }}>
+                                  {order.report.findings}
+                                </div>
+                              </Descriptions.Item>
+                              <Descriptions.Item label="Kết luận chẩn đoán" span={2}>
+                                <div style={{ whiteSpace: 'pre-wrap', fontWeight: 'bold', backgroundColor: '#e6f7ff', padding: 8, borderRadius: 4 }}>
+                                  {order.report.impression}
+                                </div>
+                              </Descriptions.Item>
+                              {order.report.recommendations && (
+                                <Descriptions.Item label="Kiến nghị đề xuất" span={2}>
+                                  <div style={{ whiteSpace: 'pre-wrap', color: '#d46b08' }}>
+                                    {order.report.recommendations}
+                                  </div>
+                                </Descriptions.Item>
+                              )}
+                            </>
+                          )}
+                        </Descriptions>
+                      </Card>
+                    )}
+                  />
+                ) : (
+                  <Empty description="Chưa chỉ định chẩn đoán hình ảnh nào cho đợt khám này." />
                 )}
               </TabPane>
             </Tabs>
